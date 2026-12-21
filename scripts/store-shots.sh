@@ -21,7 +21,7 @@ fi
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 
-echo "Building Cabo Preview…"
+echo "Building Cambio Preview…"
 xcodebuild -project "$ROOT/Cabo.xcodeproj" -scheme CaboPreview -destination "id=$UDID" \
   -derivedDataPath "$DERIVED" build -quiet
 

@@ -42,7 +42,7 @@ extension Scenario {
         Scenario(id: "lobby-full", title: "Lobby · full, waiting for host", viewer: 2, make: { Fixture.lobby(players: 4) }),
         Scenario(id: "compact-your-turn", title: "Compact · your turn", style: .compact,
                  make: { Fixture.table(hands(3)) }),
-        Scenario(id: "compact-waiting", title: "Compact · waiting, Cabo called", style: .compact,
+        Scenario(id: "compact-waiting", title: "Compact · waiting, Cambio called", style: .compact,
                  make: { Fixture.table(hands(3), turn: 1, cabo: 2) }),
         Scenario(id: "compact-invited", title: "Compact · invited to a lobby", style: .compact, viewer: 9,
                  make: { Fixture.lobby(players: 2) }),
@@ -99,8 +99,8 @@ extension Scenario {
                          refs: [CardRef(p: 1, s: 0), CardRef(p: 0, s: 2)]
                      ))
                  }),
-        Scenario(id: "cabo-round", title: "Your turn · Cabo called",
-                 make: { Fixture.table(hands(3), cabo: 1, last: LastAction(by: 1, text: "James called Cabo!")) }),
+        Scenario(id: "cabo-round", title: "Your turn · Cambio called",
+                 make: { Fixture.table(hands(3), cabo: 1, last: LastAction(by: 1, text: "James called Cambio!")) }),
 
         // Layout stress
         Scenario(id: "penalties-4p", title: "4 players · many penalty cards",

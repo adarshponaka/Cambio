@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Renders the app icon with Cabo Preview and writes every size the asset catalogs need:
+# Renders the app icon with Cambio Preview and writes every size the asset catalogs need:
 # the iMessage icon set (square and 4:3 sizes) and the container app's 1024px icon.
 #
 # Usage: scripts/make-icons.sh ["iPhone 14 Pro"]

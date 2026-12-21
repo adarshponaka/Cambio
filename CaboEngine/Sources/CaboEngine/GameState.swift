@@ -80,7 +80,7 @@ public struct GameState: Codable, Equatable {
     public var discard: [Int]
     /// Index of the player whose turn it is.
     public var turn: Int
-    /// Index of whoever called Cabo.
+    /// Index of whoever called Cambio.
     public var cabo: Int?
     public var last: LastAction?
     public var end: EndReason?

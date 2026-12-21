@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds Cabo Preview, runs scenarios on a simulator, prints which screens need scrolling,
+# Builds Cambio Preview, runs scenarios on a simulator, prints which screens need scrolling,
 # and copies downscaled screenshots to $CABO_SNAPSHOTS/<device>/.
 #
 # Usage: scripts/preview.sh ["iPhone 14 Pro"] [all | id1,id2,...] [text size, e.g. xxxLarge or accessibility2]
@@ -27,7 +27,7 @@ fi
 xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null
 
-echo "Building Cabo Preview…"
+echo "Building Cambio Preview…"
 xcodebuild -project "$ROOT/Cabo.xcodeproj" -scheme CaboPreview -destination "id=$UDID" \
   -derivedDataPath "$DERIVED" build -quiet
 

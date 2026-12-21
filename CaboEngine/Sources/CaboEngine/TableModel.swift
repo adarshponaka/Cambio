@@ -269,7 +269,7 @@ public struct TableModel: Codable, Equatable {
             var list: [TableButton] = []
             if e.canDrawFromDeck { list.append(TableButton(.drawFromDeck, "Draw", primary: true)) }
             if canTakeDiscard { list.append(TableButton(.takeDiscard, "Take \(top)")) }
-            if e.canCallCabo { list.append(TableButton(.callCabo, "Call Cabo")) }
+            if e.canCallCabo { list.append(TableButton(.callCabo, "Call Cambio")) }
             if e.canStack { list.append(TableButton(.startStacking, "Stack…")) }
             return list
         case .holding(let source, let power):
@@ -301,8 +301,8 @@ public struct TableModel: Codable, Equatable {
         switch step {
         case .stale:
             return staleness == .rematch
-                ? "There's a rematch. Open the latest Cabo bubble."
-                : "There's a newer move. Open the latest Cabo bubble."
+                ? "There's a rematch. Open the latest Cambio bubble."
+                : "There's a newer move. Open the latest Cambio bubble."
         case .notPlaying:
             return ""
         case .finished:
@@ -345,7 +345,7 @@ public struct TableModel: Codable, Equatable {
         switch s.phase {
         case .lobby:
             let hostName = s.name(s.hostIndex ?? 0)
-            guard myIndex != nil else { return "\(hostName) wants to play Cabo · \(count)" }
+            guard myIndex != nil else { return "\(hostName) wants to play Cambio · \(count)" }
             if isHost {
                 return s.players.count >= GameState.minPlayers
                     ? "Ready to start · \(count)"
@@ -355,7 +355,7 @@ public struct TableModel: Codable, Equatable {
         case .playing:
             var cabo = ""
             if let caller = s.cabo {
-                cabo = caller == myIndex ? " · You called Cabo" : " · \(s.name(caller)) called Cabo!"
+                cabo = caller == myIndex ? " · You called Cambio" : " · \(s.name(caller)) called Cambio!"
             }
             if isMyTurn { return "Your turn!" + cabo }
             return "Waiting for \(s.currentPlayer?.name ?? "?")" + cabo
@@ -385,7 +385,7 @@ public struct TableModel: Codable, Equatable {
             clearFlash()
         case .callCabo:
             try e.perform(.callCabo, by: playerID)
-            setFlash("You called Cabo! Everyone else gets one more turn.", .info)
+            setFlash("You called Cambio! Everyone else gets one more turn.", .info)
         case .startStacking:
             mode = .stacking
             clearFlash()
@@ -544,7 +544,7 @@ extension GameState {
     public var endReasonText: String {
         switch end {
         case .cabo?:
-            return "The Cabo round is over"
+            return "The Cambio round is over"
         case .emptyHand?:
             if let p = players.firstIndex(where: { $0.hasEmptyHand }) { return "\(players[p].name) ran out of cards" }
             return "A hand was emptied"
@@ -584,7 +584,7 @@ extension GameState {
     public var bubbleDetail: String? {
         switch phase {
         case .lobby: return players.count == 1 ? "\(name(hostIndex ?? 0)) is looking for players" : players.map { $0.name }.joined(separator: " · ")
-        case .playing: return cabo.map { "\(name($0)) called Cabo — last round" } ?? last?.text
+        case .playing: return cabo.map { "\(name($0)) called Cambio — last round" } ?? last?.text
         case .finished: return endReasonText
         }
     }
@@ -598,14 +598,14 @@ extension GameState {
         return winner == me ? "You win!" : "\(name(winner)) wins!"
     }
 
-    /// Bubble subcaption: "Tap to join · 2/4", "Sam's turn", "Sam's turn · Cabo called!", "Jo wins with 7".
+    /// Bubble subcaption: "Tap to join · 2/4", "Sam's turn", "Sam's turn · Cambio called!", "Jo wins with 7".
     public var subcaption: String {
         switch phase {
         case .lobby:
             return "Tap to join · \(players.count)/\(GameState.maxPlayers)"
         case .playing:
             let turnText = "\(currentPlayer?.name ?? "?")'s turn"
-            return cabo == nil ? turnText : turnText + " · Cabo called!"
+            return cabo == nil ? turnText : turnText + " · Cambio called!"
         case .finished:
             return winnerLine
         }

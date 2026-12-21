@@ -23,11 +23,11 @@ struct RulesView: View {
 
                     section("target", "Goal", "Have the lowest total when the game ends. A = 1, 2–10 are face value, J = 11, Q = 12, K = 13, and the K♦ is worth 0.")
                     section("eye", "Your cards", "You get 4 cards face down. At the start you see your bottom two once, so memorize them. After that you only learn cards through powers.")
-                    section("arrow.triangle.2.circlepath", "Your turn", "Draw from the deck, then swap it with one of your cards, discard it, or use its power. Or take the top discard and swap it in. Or call Cabo instead of drawing.")
+                    section("arrow.triangle.2.circlepath", "Your turn", "Draw from the deck, then swap it with one of your cards, discard it, or use its power. Or take the top discard and swap it in. Or call Cambio instead of drawing.")
                     section("sparkles", "Powers (deck cards only)", "7 or 8: peek at one of your cards.\n9 or 10: spy on someone else's card.\nJ or Q: swap any two cards without looking.")
                     section("square.stack.3d.down.right", "Stacking", "Before or after your draw, tap any face-down card you think matches the top discard's rank. Your own card: it's gone. Someone else's: it's gone and you give them one of yours. Wrong: you get a penalty card and can't stack again this turn.")
-                    section("bell", "Cabo", "Think you're lowest? Call Cabo instead of drawing. Everyone else gets one more turn.")
-                    section("flag.checkered", "Game over", "When someone runs out of cards, the deck runs out, or the Cabo round ends. All cards flip up and the lowest total wins. Ties share the win.")
+                    section("bell", "Cambio", "Think you're lowest? Call Cambio instead of drawing. Everyone else gets one more turn.")
+                    section("flag.checkered", "Game over", "When someone runs out of cards, the deck runs out, or the Cambio round ends. All cards flip up and the lowest total wins. Ties share the win.")
                 }
                 .padding(20)
             }

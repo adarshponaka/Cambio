@@ -33,7 +33,7 @@ final class GameController: ObservableObject {
     var state: GameState? { table?.state }
     var isHost: Bool { table?.isHost ?? false }
     var isMyTurn: Bool { table?.isMyTurn ?? false }
-    var statusLine: String { table?.statusLine ?? "Play Cabo with this conversation" }
+    var statusLine: String { table?.statusLine ?? "Play Cambio with this conversation" }
 
     /// The player this device plays as (normally the Messages participant ID; see `claimSeat`).
     var playerID: String { table?.playerID ?? localID }
@@ -114,7 +114,7 @@ final class GameController: ObservableObject {
     }
 
     /// Builds the table for `newState`: read-only for an old bubble, and with this player's turn in progress
-    /// restored if they closed Cabo mid-turn.
+    /// restored if they closed Cambio mid-turn.
     private func show(_ newState: GameState) {
         if newState.id != state?.id || newState.phase != .finished { showsResults = true }
         let player = seat(in: newState)
@@ -158,7 +158,7 @@ final class GameController: ObservableObject {
 
     // MARK: - Turn in progress
 
-    /// Every step of a turn is final, so the turn in progress is saved after each one. Closing Cabo can't undo a
+    /// Every step of a turn is final, so the turn in progress is saved after each one. Closing Cambio can't undo a
     /// draw or a wrong stack: reopening the same bubble restores it.
     private func turnKey(_ state: GameState, _ player: String) -> String { "turn.\(state.id).\(state.seq).\(player)" }
 
@@ -368,7 +368,7 @@ final class GameController: ObservableObject {
         let message = MSMessage(session: session ?? MSSession())
         session = message.session
         message.url = url
-        message.summaryText = newState.last?.text ?? "Cabo"
+        message.summaryText = newState.last?.text ?? "Cambio"
 
         pendingSend = (message, undo ?? table)
         noteSeen(newState)
@@ -380,7 +380,7 @@ final class GameController: ObservableObject {
 }
 
 #if PREVIEW
-// Only compiled into the Cabo Preview app.
+// Only compiled into the Cambio Preview app.
 extension GameController {
     enum PreviewHistory { case keep, fresh, newerMoveSeen, rematchSeen }
 

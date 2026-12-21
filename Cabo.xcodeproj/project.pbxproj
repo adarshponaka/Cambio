@@ -528,7 +528,7 @@
 				DEVELOPMENT_TEAM = 98L7VLFWAE;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Cabo MessagesExtension/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Cabo;
+				INFOPLIST_KEY_CFBundleDisplayName = Cambio;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -554,7 +554,7 @@
 				DEVELOPMENT_TEAM = 98L7VLFWAE;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Cabo MessagesExtension/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Cabo;
+				INFOPLIST_KEY_CFBundleDisplayName = Cambio;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -581,6 +581,7 @@
 				DEVELOPMENT_TEAM = 98L7VLFWAE;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Cabo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Cambio;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				MARKETING_VERSION = 1.0;
@@ -602,6 +603,7 @@
 				DEVELOPMENT_TEAM = 98L7VLFWAE;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Cabo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Cambio;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				MARKETING_VERSION = 1.0;
@@ -620,7 +622,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 98L7VLFWAE;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Cabo Preview";
+				INFOPLIST_KEY_CFBundleDisplayName = "Cambio Preview";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -646,7 +648,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 98L7VLFWAE;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Cabo Preview";
+				INFOPLIST_KEY_CFBundleDisplayName = "Cambio Preview";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

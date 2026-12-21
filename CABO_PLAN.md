@@ -1,3 +1,5 @@
+> Players now see this game as **Cambio** (on the App Store, "Cambio Cards"). This plan predates the rename; the code keeps the Cabo name internally. See README.md.
+
 # Cabo for iMessage — Build Plan
 
 A GamePigeon-style iMessage game of Cabo for 2–4 players in a group chat. Turns are taken asynchronously: each turn is one message bubble that updates in place.

@@ -38,7 +38,7 @@ final class MessagesViewController: MSMessagesAppViewController {
         guard presentationStyle != .transcript else { return }
         let style = presentationStyle == .compact ? "compact" : "expanded"
         NSLog(
-            "Cabo: layout %@ size=%@ safe=%@ window=%@",
+            "Cambio: layout %@ size=%@ safe=%@ window=%@",
             style,
             NSCoder.string(for: view.bounds.size),
             NSCoder.string(for: view.safeAreaInsets),
@@ -92,13 +92,13 @@ final class MessagesViewController: MSMessagesAppViewController {
         // places that can't run the extension, like notifications.
         let fallback = MSMessageTemplateLayout()
         fallback.image = BubbleView.image(for: state)
-        fallback.caption = "Cabo"
+        fallback.caption = "Cambio"
         fallback.subcaption = state.subcaption
         message.layout = MSMessageLiveLayout(alternateLayout: fallback)
 
         conversation.send(message) { error in
             guard let error = error else { return }
-            NSLog("Cabo: send failed (%@), inserting into the input field instead", error.localizedDescription)
+            NSLog("Cambio: send failed (%@), inserting into the input field instead", error.localizedDescription)
             DispatchQueue.main.async {
                 conversation.insert(message, completionHandler: nil)
             }

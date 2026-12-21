@@ -1,6 +1,6 @@
 name: TestFlight
 
-# Builds Cabo with the newest Xcode on GitHub's Macs and uploads it to TestFlight.
+# Builds Cambio (the Cabo scheme) with the newest Xcode on GitHub's Macs and uploads it to TestFlight.
 # Runs when a push to main changes the app, or by hand from the Actions tab ("Run workflow").
 #
 # Needs three repository secrets from an App Store Connect API key (Admin access):

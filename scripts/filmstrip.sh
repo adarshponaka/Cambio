@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Records animations frame by frame: builds Cabo Preview, plays each scenario's last step on a simulator and
+# Records animations frame by frame: builds Cambio Preview, plays each scenario's last step on a simulator and
 # saves a contact sheet of 16 frames per scenario to $CABO_SNAPSHOTS/filmstrips/.
 #
 # Usage: scripts/filmstrip.sh ["iPhone 14 Pro"] id1,id2,...|all [seconds between frames, default 0.04]

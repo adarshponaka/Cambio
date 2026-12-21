@@ -7,7 +7,7 @@ struct CompactView: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        let status = game.state?.bubbleHeadline(for: game.playerID) ?? "Play Cabo with this chat"
+        let status = game.state?.bubbleHeadline(for: game.playerID) ?? "Play Cambio with this chat"
         let detail = game.state?.bubbleDetail
         VStack(spacing: 18) {
             VStack(spacing: 10) {

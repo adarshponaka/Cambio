@@ -255,7 +255,7 @@ private func resultText(_ state: GameState, player: Int) -> String? {
     return "\(ordinal(score.place)) · \(score.total) pts"
 }
 
-/// "Cabo", whose turn it is, and the rules button.
+/// "Cambio", whose turn it is, and the rules button.
 private struct TopBar: View {
     @Environment(\.palette) private var palette
     @Environment(\.showsDebugInfo) private var showsDebugInfo
@@ -264,7 +264,7 @@ private struct TopBar: View {
     var body: some View {
         let s = table.displayState
         let mine = table.isMyTurn
-        // After a Cabo call everyone else gets one more turn, so the pill turns red and says so.
+        // After a Cambio call everyone else gets one more turn, so the pill turns red and says so.
         let lastRound = s.cabo != nil && s.phase == .playing && table.staleness == nil
         let turn = lastRound ? "last turn" : "turn"
         // The name is split off so a long one truncates instead of the "'s turn".
@@ -369,7 +369,7 @@ private struct OpponentSeat: View {
     }
 }
 
-/// Deck, discard pile, the card you drew, the last move and the Cabo warning, in the middle of the felt.
+/// Deck, discard pile, the card you drew, the last move and the Cambio warning, in the middle of the felt.
 private struct CenterArea: View {
     @EnvironmentObject var game: GameController
     @Environment(\.palette) private var palette

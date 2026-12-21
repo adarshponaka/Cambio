@@ -72,7 +72,7 @@ final class TableModelTests: XCTestCase {
         XCTAssertEqual(table.step, .beforeMain)
         XCTAssertEqual(table.statusLine, "Your turn!")
         XCTAssertEqual(table.instruction, "Draw a card, or stack on the 5♦")
-        XCTAssertEqual(titles(table), ["Draw", "Take 5♦", "Call Cabo", "Stack…"])
+        XCTAssertEqual(titles(table), ["Draw", "Take 5♦", "Call Cambio", "Stack…"])
         XCTAssertEqual(table.buttons.filter { $0.isPrimary }.map { $0.action }, [.drawFromDeck])
         XCTAssertTrue(table.canTapDeck)
         XCTAssertTrue(table.canTapDiscard)
@@ -82,7 +82,7 @@ final class TableModelTests: XCTestCase {
     func testCaboCalledAndEmptyDeckChangeTheChoices() {
         let called = makeTable([annHand, benHand], cabo: 1)
         XCTAssertEqual(actions(called), [.drawFromDeck, .takeDiscard, .startStacking])
-        XCTAssertEqual(called.statusLine, "Your turn! · Ben called Cabo!")
+        XCTAssertEqual(called.statusLine, "Your turn! · Ben called Cambio!")
 
         let empty = makeTable([annHand, benHand], deck: [])
         XCTAssertEqual(actions(empty), [.takeDiscard, .callCabo, .startStacking])
@@ -304,7 +304,7 @@ final class TableModelTests: XCTestCase {
         withLast.last = last
         let stale = TableModel(state: withLast, playerID: "A", hasPeeked: false, staleness: .newerMove)
         XCTAssertEqual(stale.step, .stale)
-        XCTAssertEqual(stale.instruction, "There's a newer move. Open the latest Cabo bubble.")
+        XCTAssertEqual(stale.instruction, "There's a newer move. Open the latest Cambio bubble.")
         XCTAssertEqual(stale.statusLine, "This bubble is out of date")
         XCTAssertFalse(stale.isOpeningPeek, "no opening peek from an old bubble")
         XCTAssertFalse(stale.isMyTurn, "it's Ann's turn in this state, but the bubble is old")
@@ -316,7 +316,7 @@ final class TableModelTests: XCTestCase {
         XCTAssertEqual(faceUpRefs(stale), [])
 
         let replaced = TableModel(state: state, playerID: "A", hasPeeked: true, staleness: .rematch)
-        XCTAssertEqual(replaced.instruction, "There's a rematch. Open the latest Cabo bubble.")
+        XCTAssertEqual(replaced.instruction, "There's a rematch. Open the latest Cambio bubble.")
     }
 
     func testSnapshotRoundTrip() throws {
@@ -337,7 +337,7 @@ final class DisplayTextTests: XCTestCase {
         XCTAssertEqual(lobby.subcaption, "Tap to join · 2/4")
 
         XCTAssertEqual(makeEngine([annHand, benHand]).state.subcaption, "Ann's turn")
-        XCTAssertEqual(makeEngine([annHand, benHand], cabo: 1).state.subcaption, "Ann's turn · Cabo called!")
+        XCTAssertEqual(makeEngine([annHand, benHand], cabo: 1).state.subcaption, "Ann's turn · Cambio called!")
 
         var finished = makeEngine([["AS", "2S"], ["3H"], ["KD", "3D"]]).state
         finished.phase = .finished
@@ -345,7 +345,7 @@ final class DisplayTextTests: XCTestCase {
         XCTAssertEqual(finished.subcaption, "Ann, Ben and Cat tie with 3")
         finished.players[2].hand = [c("KD")] as [Int?]
         XCTAssertEqual(finished.subcaption, "Cat wins with 0")
-        XCTAssertEqual(finished.endReasonText, "The Cabo round is over")
+        XCTAssertEqual(finished.endReasonText, "The Cambio round is over")
     }
 
     func testBubbleSaysWhoseTurnItIsForEachViewer() throws {
@@ -363,7 +363,7 @@ final class DisplayTextTests: XCTestCase {
         XCTAssertEqual(playing.bubbleHeadline(for: "A"), "Waiting for Ben")
         XCTAssertEqual(playing.bubbleHeadline(for: "Z"), "Ben's turn")
         XCTAssertEqual(playing.bubbleHeadline(for: nil), "Ben's turn")
-        XCTAssertEqual(makeEngine([annHand, benHand], cabo: 1).state.bubbleDetail, "Ben called Cabo — last round")
+        XCTAssertEqual(makeEngine([annHand, benHand], cabo: 1).state.bubbleDetail, "Ben called Cambio — last round")
 
         var finished = makeEngine([["AS", "2S"], ["10H"]]).state
         finished.phase = .finished
@@ -382,7 +382,7 @@ final class DisplayTextTests: XCTestCase {
     func testLobbyStatusLines() throws {
         var lobby = try GameState.newLobby(hostID: "A", name: "Ann")
         XCTAssertEqual(TableModel(state: lobby, playerID: "A", hasPeeked: false).statusLine, "Waiting for players to join · 1/4")
-        XCTAssertEqual(TableModel(state: lobby, playerID: "B", hasPeeked: false).statusLine, "Ann wants to play Cabo · 1/4")
+        XCTAssertEqual(TableModel(state: lobby, playerID: "B", hasPeeked: false).statusLine, "Ann wants to play Cambio · 1/4")
         try lobby.join(id: "B", name: "Ben")
         XCTAssertEqual(TableModel(state: lobby, playerID: "A", hasPeeked: false).statusLine, "Ready to start · 2/4")
         XCTAssertEqual(TableModel(state: lobby, playerID: "B", hasPeeked: false).statusLine, "Waiting for Ann to start · 2/4")

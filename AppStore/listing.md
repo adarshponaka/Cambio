@@ -6,13 +6,13 @@ Everything App Store Connect asks for, field by field. Screenshots come from `sc
 
 | Field | Value |
 | --- | --- |
-| Name | Cabo Cards |
+| Name | Cambio Cards |
 | Subtitle | Card game for iMessage |
 | Primary category | Games, subcategories Card and Family |
 | Secondary category | Entertainment |
 | Content rights | No, it doesn't contain, show or access third-party content |
 | Age rating | Answer "None" or "No" to every question (no gambling, no user-generated content, no web access). Result: 4+ |
-| Privacy Policy URL | https://adarshponaka.github.io/Cabo/privacy.html |
+| Privacy Policy URL | https://adarshponaka.github.io/Cambio/privacy.html |
 
 ## App Privacy
 
@@ -21,24 +21,24 @@ Data collection: **No, we do not collect data from this app.** (No accounts, ana
 ## Pricing and Availability
 
 - Price: Free, all countries.
-- Turn off "Make this app available" for **Mac (Apple silicon)** and **Apple Vision Pro**. Cabo is an iMessage-only app, which those platforms can't run (that's what ITMS-90863 and ITMS-90984 were about).
+- Turn off "Make this app available" for **Mac (Apple silicon)** and **Apple Vision Pro**. Cambio is an iMessage-only app, which those platforms can't run (that's what ITMS-90863 and ITMS-90984 were about).
 
 ## Version 1.0
 
 **Promotional text** (170 max, can change any time without review)
 
-> Quick rounds, sneaky swaps and one bold call. Play Cabo with 2–4 friends right in your group chat, where every move is a message.
+> Quick rounds, sneaky swaps and one bold call. Play Cambio with 2–4 friends right in your group chat, where every move is a message.
 
 **Description**
 
-> Cabo is a quick card game you play inside iMessage with 2–4 friends. There are no accounts to make and no waiting for everyone to be online at once. Start a game in any conversation, and every move arrives as a message.
+> Cambio is a quick card game you play inside iMessage with 2–4 friends. There are no accounts to make and no waiting for everyone to be online at once. Start a game in any conversation, and every move arrives as a message.
 >
 > HOW IT WORKS
 > • Everyone gets four face-down cards. You see your bottom two once, so memorize them.
 > • On your turn, draw a card and swap it into your hand, or discard it.
 > • Cards from 7 to Queen have powers: peek at one of your cards, spy on someone else's, or swap two cards without looking.
 > • Spot a card that matches the top of the discard pile? Stack it to get rid of it, even if it's someone else's.
-> • Think you have the lowest total? Call Cabo. Everyone else gets one last turn, then every card flips up.
+> • Think you have the lowest total? Call Cambio. Everyone else gets one last turn, then every card flips up.
 >
 > Lowest total wins. Jacks are 11, Queens 12 and Kings 13, except the King of Diamonds, which is worth 0.
 >
@@ -52,10 +52,10 @@ Data collection: **No, we do not collect data from this app.** (No accounts, ana
 **Keywords** (100 max)
 
 ```
-cambio,card game,imessage,messages,group chat,friends,multiplayer,party,memory,golf,turn based
+card game,imessage,messages,group chat,friends,multiplayer,party,memory,golf,turn based,family,swap
 ```
 
-**Support URL:** https://adarshponaka.github.io/Cabo/
+**Support URL:** https://adarshponaka.github.io/Cambio/
 **Marketing URL:** leave blank
 **Copyright:** 2026 Adarsh Reddy Ponaka
 
@@ -69,13 +69,13 @@ cambio,card game,imessage,messages,group chat,friends,multiplayer,party,memory,g
 - Contact: your name, phone and email
 - Notes:
 
-> Cabo is an iMessage app with no home screen app. To test, use two devices or Apple IDs. On the first, open a Messages conversation with the second, tap the Cabo icon in the app strip above the keyboard, enter a nickname, tap Create game, and send the bubble. On the second device, tap the bubble, enter a nickname and tap Join game. The first player then taps Start game. Players take turns by tapping cards and the buttons at the bottom; each move sends a new bubble. No account or sign-in is needed.
+> Cambio is an iMessage app with no home screen app. To test, use two devices or Apple IDs. On the first, open a Messages conversation with the second, tap the Cambio icon in the app strip above the keyboard, enter a nickname, tap Create game, and send the bubble. On the second device, tap the bubble, enter a nickname and tap Join game. The first player then taps Start game. Players take turns by tapping cards and the buttons at the bottom; each move sends a new bubble. No account or sign-in is needed.
 
 ## TestFlight (external testing)
 
 **Beta App Description**
 
-> Cabo is a quick card game you play inside iMessage with 2–4 friends. Everyone starts with four face-down cards and tries to finish with the lowest total. Peek, swap and stack cards, and call "Cabo" when you think you're lowest.
+> Cambio is a quick card game you play inside iMessage with 2–4 friends. Everyone starts with four face-down cards and tries to finish with the lowest total. Peek, swap and stack cards, and call "Cambio" when you think you're lowest.
 
 **What to Test**
 

@@ -160,7 +160,7 @@ struct BubbleBackground: View {
     }
 }
 
-/// "Cabo" with a small mark: a navy card back behind a white card.
+/// "Cambio" with a small mark: a navy card back behind a white card.
 struct Wordmark: View {
     @Environment(\.palette) private var palette
     var size: CGFloat = 22
@@ -182,13 +182,13 @@ struct Wordmark: View {
                     .offset(x: size * 0.1)
             }
             .frame(width: size * 0.95, height: size)
-            Text("Cabo")
+            Text("Cambio")
                 .font(.system(size: size, weight: .semibold))
                 .tracking(-0.3)
                 .foregroundColor(palette.text)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Cabo")
+        .accessibilityLabel("Cambio")
     }
 }
 
@@ -335,12 +335,12 @@ private struct TileLabelStyle: LabelStyle {
     }
 }
 
-/// Small "Cabo" badge for the player who called it.
+/// Small "Cambio" badge for the player who called it.
 struct CaboBadge: View {
     @Environment(\.palette) private var palette
 
     var body: some View {
-        Text("Cabo")
+        Text("Cambio")
             .font(.system(size: 11, weight: .semibold))
             .padding(.horizontal, 7)
             .padding(.vertical, 2)

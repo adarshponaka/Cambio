@@ -20,7 +20,7 @@ struct BubbleView: View {
             HStack(spacing: 18) {
                 BubbleFan()
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("Cabo")
+                    Text("Cambio")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(palette.secondaryText)
                     Text(headline)

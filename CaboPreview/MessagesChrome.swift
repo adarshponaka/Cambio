@@ -3,7 +3,7 @@ import Messages
 
 /// The area Messages gives the extension, in points.
 ///
-/// Measured on an iPhone 14 Pro from the extension's "Cabo: layout" debug log: expanded is 393x725 with a 34pt
+/// Measured on an iPhone 14 Pro from the extension's "Cambio: layout" debug log: expanded is 393x725 with a 34pt
 /// home-indicator inset (the sheet starts 10pt below the status bar under a 58pt header); compact is 393x311
 /// with a 78pt bottom inset, so 233pt of usable height. Other phones' compact heights are estimates.
 struct ChromeMetrics {

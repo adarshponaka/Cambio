@@ -52,8 +52,8 @@ public enum CaboError: Error, Equatable, LocalizedError {
         case .gameNotFinished: return "The game isn't over yet."
         case .gameNotPlaying: return "The game isn't in progress."
         case .notYourTurn: return "It's not your turn."
-        case .mainActionAlreadyDone: return "You've already drawn or called Cabo this turn."
-        case .mainActionRequired: return "Draw a card or call Cabo before ending your turn."
+        case .mainActionAlreadyDone: return "You've already drawn or called Cambio this turn."
+        case .mainActionRequired: return "Draw a card or call Cambio before ending your turn."
         case .stackingLocked: return "You can't stack again this turn."
         case .holdingCard: return "Decide what to do with the card you drew first."
         case .notHoldingCard: return "You haven't drawn a card."
@@ -68,10 +68,10 @@ public enum CaboError: Error, Equatable, LocalizedError {
         case .mustTargetOpponent: return "Pick another player's card."
         case .sameCard: return "Pick two different cards."
         case .illegalPower: return "This card doesn't have that power."
-        case .caboAlreadyCalled: return "Cabo has already been called."
+        case .caboAlreadyCalled: return "Cambio has already been called."
         case .notAvailable: return "You can't do that right now."
         case .badEncoding: return "This game message couldn't be read."
-        case .unsupportedVersion: return "This game was made by a newer version of Cabo. Update the app."
+        case .unsupportedVersion: return "This game was made by a newer version of Cambio. Update the app."
         }
     }
 }
@@ -108,7 +108,7 @@ extension GameState {
             phase: .lobby,
             host: hostID,
             players: [Player(id: hostID, name: name)],
-            last: LastAction(by: 0, text: "\(name) wants to play Cabo")
+            last: LastAction(by: 0, text: "\(name) wants to play Cambio")
         )
     }
 
@@ -359,7 +359,7 @@ public struct Engine: Codable, Equatable {
             guard state.cabo == nil else { throw CaboError.caboAlreadyCalled }
             state.cabo = me
             turnState.mainDone = true
-            log("called Cabo!")
+            log("called Cambio!")
             return nil
         }
 
@@ -520,7 +520,7 @@ public struct Engine: Codable, Equatable {
         return finishIfHandEmpty()
     }
 
-    /// Ends the turn: checks end conditions (empty hand, empty deck, Cabo round over), else passes the turn on.
+    /// Ends the turn: checks end conditions (empty hand, empty deck, Cambio round over), else passes the turn on.
     public mutating func endTurn(by playerID: String) throws {
         _ = try actor(playerID)
         guard turnState.pendingGive == nil else { throw CaboError.mustGiveCard }

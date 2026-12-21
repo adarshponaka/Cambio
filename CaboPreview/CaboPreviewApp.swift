@@ -3,7 +3,7 @@ import UIKit
 import Messages
 import CaboEngine
 
-/// Debug app that shows the real Cabo screens inside a mock of Messages.
+/// Debug app that shows the real Cambio screens inside a mock of Messages.
 ///
 /// - No arguments: pick a scenario, or play pass-and-play on one phone.
 /// - `-scenario <id>`: open one scenario.
@@ -221,7 +221,7 @@ final class Harness: ObservableObject {
     private func runAutoplay(players: Int, games: Int) {
         isBatch = true
         var rng = SystemRandomNumberGenerator()
-        var lines = ["Cabo autoplay · \(players) players · \(games) games"]
+        var lines = ["Cambio autoplay · \(players) players · \(games) games"]
         var totalProblems = 0
 
         for number in 1...games {
@@ -389,7 +389,7 @@ final class Harness: ObservableObject {
 
     private func runBatch(_ scenarios: [Scenario]) {
         isBatch = true
-        report = ["Cabo preview · \(UIDevice.current.name) · \(Int(UIScreen.main.bounds.width))x\(Int(UIScreen.main.bounds.height))\(Harness.variant)"]
+        report = ["Cambio preview · \(UIDevice.current.name) · \(Int(UIScreen.main.bounds.width))x\(Int(UIScreen.main.bounds.height))\(Harness.variant)"]
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { self.snapshot(scenarios, index: 0) }
     }
 
@@ -568,7 +568,7 @@ private struct ScenarioPicker: View {
                     }
                 }
             }
-            .navigationTitle("Cabo Preview")
+            .navigationTitle("Cambio Preview")
         }
         .navigationViewStyle(.stack)
     }
@@ -616,14 +616,14 @@ struct StoreShot: Identifiable {
 
     /// In App Store order. The first two show in search results, so they carry the pitch.
     static let all: [StoreShot] = [
-        StoreShot(id: "table", title: "Card night,\nright in iMessage", subtitle: "Play Cabo with 2–4 friends in any conversation.",
+        StoreShot(id: "table", title: "Card night,\nright in iMessage", subtitle: "Play Cambio with 2–4 friends in any conversation.",
                   scenario: .named("before-main-4p")),
         StoreShot(id: "bubbles", title: "Every move\nis a message", subtitle: "The bubble always says whose turn it is."),
         StoreShot(id: "peek", title: "Memorize two cards", subtitle: "You only see them once.",
                   scenario: .named("peek")),
         StoreShot(id: "spy", title: "Peek, spy and swap", subtitle: "Cards from 7 to Queen have powers.",
                   scenario: .named("choose-spy"), steps: [.tap(1, 0)]),
-        StoreShot(id: "cabo", title: "Call Cabo", subtitle: "Think you're lowest? Everyone else gets one last turn.",
+        StoreShot(id: "call", title: "Call Cambio", subtitle: "Think you're lowest? Everyone else gets one last turn.",
                   scenario: .named("cabo-round")),
         // A low winning total makes the point better than the regular game-over fixture.
         StoreShot(id: "win", title: "Lowest total wins", subtitle: "Every card flips up at the end.",

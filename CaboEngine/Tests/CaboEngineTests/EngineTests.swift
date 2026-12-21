@@ -82,7 +82,7 @@ final class LobbyTests: XCTestCase {
         XCTAssertEqual(state.players.map { $0.name }, ["Ann"])
         XCTAssertEqual(state.seq, 0)
         XCTAssertEqual(state.id.count, 10)
-        XCTAssertEqual(state.last?.text, "Ann wants to play Cabo")
+        XCTAssertEqual(state.last?.text, "Ann wants to play Cambio")
     }
 
     func testNicknamesAreCleaned() throws {
@@ -155,9 +155,9 @@ final class MainActionTests: XCTestCase {
         XCTAssertTrue(e.canCallCabo)
         XCTAssertNil(try e.perform(.callCabo, by: "A"))
         XCTAssertEqual(e.state.cabo, 0)
-        XCTAssertEqual(e.state.deck.count, 3, "calling Cabo doesn't draw")
+        XCTAssertEqual(e.state.deck.count, 3, "calling Cambio doesn't draw")
         try e.endTurn(by: "A")
-        XCTAssertEqual(e.state.last, LastAction(by: 0, text: "Ann called Cabo!"))
+        XCTAssertEqual(e.state.last, LastAction(by: 0, text: "Ann called Cambio!"))
         XCTAssertEqual(e.state.turn, 1)
         XCTAssertFalse(e.canCallCabo)
     }
@@ -440,7 +440,7 @@ final class StackingTests: XCTestCase {
         try e.endTurn(by: "A")
         XCTAssertEqual(e.state.last, LastAction(
             by: 0,
-            text: "Ann tried to stack a 9 on their own card — it was a 2♠. Penalty card! · called Cabo!",
+            text: "Ann tried to stack a 9 on their own card — it was a 2♠. Penalty card! · called Cambio!",
             refs: [ref(0, 1), ref(0, 4)]
         ))
     }
@@ -646,7 +646,7 @@ final class TurnFlowTests: XCTestCase {
         XCTAssertEqual(e.state.end, .deckEmpty)
     }
 
-    /// Calls Cabo for `caller`, then has everyone discard until the game ends. Returns who played after the call.
+    /// Calls Cambio for `caller`, then has everyone discard until the game ends. Returns who played after the call.
     private func playCaboRound(players count: Int, caller: Int) throws -> [Int] {
         let suits = ["S", "H", "D", "C"]
         let hands: [[String?]] = (0..<count).map { p in (2...5).map { "\($0)\(suits[p])" } }
@@ -696,11 +696,11 @@ final class TurnFlowTests: XCTestCase {
         try e.perform(.callCabo, by: "A")
         XCTAssertTrue(e.canStack)
         try e.endTurn(by: "A")
-        XCTAssertEqual(e.state.last?.text, "Ann stacked a 5♠ ✓ · called Cabo!")
+        XCTAssertEqual(e.state.last?.text, "Ann stacked a 5♠ ✓ · called Cambio!")
     }
 
     func testEmptyDeckIsCheckedBeforeCabo() throws {
-        // Ben called Cabo; Ann's final turn also empties the deck.
+        // Ben called Cambio; Ann's final turn also empties the deck.
         var e = makeEngine([annHand, benHand], deck: ["4C"], turn: 0, cabo: 1)
         try e.perform(.discard, by: "A")
         try e.endTurn(by: "A")
@@ -815,7 +815,7 @@ final class EncodingTests: XCTestCase {
 
         let decoded = try GameState.decode(url: state.url())
         XCTAssertEqual(decoded, state)
-        XCTAssertEqual(decoded.last?.text, "Ann stacked a 9♥ ✓ · tried to stack a 9 on Ben's card — it was a 2♥. Penalty card! · called Cabo!")
+        XCTAssertEqual(decoded.last?.text, "Ann stacked a 9♥ ✓ · tried to stack a 9 on Ben's card — it was a 2♥. Penalty card! · called Cambio!")
     }
 
     func testURLShape() throws {
