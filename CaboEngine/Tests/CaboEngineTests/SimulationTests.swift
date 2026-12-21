@@ -23,7 +23,7 @@ final class SimulationTests: XCTestCase {
                 try randomStacks(&engine, me: me, id: id, rng: &rng)
                 if engine.isPlaying {
                     try randomMainAction(&engine, me: me, id: id, turns: turns, rng: &rng)
-                    XCTAssertAll52(engine)
+                    XCTAssertFullDeck(engine)
                 }
                 if engine.isPlaying {
                     try randomStacks(&engine, me: me, id: id, rng: &rng)
@@ -36,7 +36,7 @@ final class SimulationTests: XCTestCase {
                     try engine.endTurn(by: id)
                 }
 
-                XCTAssertAll52(engine)
+                XCTAssertFullDeck(engine)
                 for (p, player) in engine.state.players.enumerated() {
                     XCTAssertGreaterThanOrEqual(player.hand.count, slotCounts[p], "slots never disappear")
                     slotCounts[p] = player.hand.count
@@ -112,6 +112,13 @@ final class SimulationTests: XCTestCase {
                 case .swap:
                     let pair = e.state.occupiedRefs.shuffled(using: &rng)
                     try e.perform(.blindSwap(pair[0], pair[1]), by: id)
+                case .lookAndSwap:
+                    let target = e.state.occupiedRefs.filter { $0.p != me }.randomElement(using: &rng)!
+                    let seen = try e.perform(.look(target), by: id)
+                    XCTAssertEqual(seen, e.state.card(at: target))
+                    let slot = Bool.random(using: &rng) ? ownSlots(e, me).randomElement(using: &rng) : nil
+                    try e.finishLook(swapWith: slot, by: id)
+                    if let slot = slot { XCTAssertEqual(e.state.players[me].hand[slot], seen?.id) }
                 }
             } else if Bool.random(using: &rng) {
                 try e.perform(.discard, by: id)

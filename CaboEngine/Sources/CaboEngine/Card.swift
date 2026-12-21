@@ -1,6 +1,14 @@
 import Foundation
 
-/// Card suits. Card ids 0...51 run A–K of spades, then hearts, diamonds, clubs.
+/// Scores as players read them: "7", "0", "−1" (a real minus sign).
+public enum Points {
+    public static func text(_ points: Int) -> String {
+        points < 0 ? "\u{2212}\(-points)" : "\(points)"
+    }
+}
+
+/// Card suits. Card ids 0...51 run A–K of spades, then hearts, diamonds, clubs; 52 and 53 are the black and
+/// red Jokers, which have no suit.
 public enum Suit: Int, CaseIterable, Codable {
     case spades, hearts, diamonds, clubs
 
@@ -33,20 +41,26 @@ public enum Power: String, Codable, CaseIterable {
     case spy
     /// J / Q: blind-swap any two cards on the table.
     case swap
+    /// Black K: look at another player's card, then swap it for one of yours or keep yours.
+    case lookAndSwap
 
     public var title: String {
         switch self {
         case .peek: return "Peek"
         case .spy: return "Spy"
         case .swap: return "Swap"
+        case .lookAndSwap: return "Look & swap"
         }
     }
 }
 
 /// A playing card. Game state stores cards as plain ints; this wraps one to compute its properties.
 public struct Card: Hashable, Identifiable, CustomStringConvertible {
-    public static let count = 52
+    /// 52 suited cards and 2 Jokers.
+    public static let count = 54
     public static let all: [Card] = (0..<count).map { Card($0) }
+    public static let blackJoker = Card(52)
+    public static let redJoker = Card(53)
 
     public let id: Int
 
@@ -60,31 +74,42 @@ public struct Card: Hashable, Identifiable, CustomStringConvertible {
         self.init(suit.rawValue * 13 + rank - 1)
     }
 
-    /// 1 (ace) ... 13 (king).
-    public var rank: Int { id % 13 + 1 }
-    public var suit: Suit { Suit(rawValue: id / 13)! }
-    public var isRed: Bool { suit.isRed }
+    public var isJoker: Bool { id >= 52 }
+    /// 1 (ace) ... 13 (king), and 0 for a Joker. Stacking matches on rank, so a Joker stacks on a Joker.
+    public var rank: Int { isJoker ? 0 : id % 13 + 1 }
+    /// Nil for a Joker.
+    public var suit: Suit? { isJoker ? nil : Suit(rawValue: id / 13) }
+    public var isRed: Bool { isJoker ? id == 53 : suit!.isRed }
 
-    /// Points this card scores. A = 1, 2–10 face value, J = 11, Q = 12, K♦ = 0, other kings 13.
-    public var value: Int { (rank == 13 && suit == .diamonds) ? 0 : rank }
+    /// Points this card scores. A = 1, 2–10 face value, J = 11, Q = 12, black K = 13, red K = −1, Joker = 0.
+    public var value: Int {
+        if isJoker { return 0 }
+        if rank == 13 && isRed { return -1 }
+        return rank
+    }
 
-    /// "A", "2" ... "10", "J", "Q", "K".
+    /// "A", "2" ... "10", "J", "Q", "K", "Joker".
     public var rankName: String { Card.rankName(rank) }
+
+    /// The suit symbol, or a star for a Joker.
+    public var symbol: String { suit?.symbol ?? "★" }
 
     public var power: Power? {
         switch rank {
         case 7, 8: return .peek
         case 9, 10: return .spy
         case 11, 12: return .swap
+        case 13: return isRed ? nil : .lookAndSwap
         default: return nil
         }
     }
 
-    /// "9♥"
-    public var description: String { rankName + suit.symbol }
+    /// "9♥", "Joker"
+    public var description: String { isJoker ? "Joker" : rankName + symbol }
 
-    /// "9 of hearts", "king of diamonds", for VoiceOver.
+    /// "9 of hearts", "king of diamonds", "red joker", for VoiceOver.
     public var spokenName: String {
+        guard let suit = suit else { return isRed ? "red joker" : "black joker" }
         let rankWord: String
         switch rank {
         case 1: rankWord = "ace"
@@ -96,11 +121,12 @@ public struct Card: Hashable, Identifiable, CustomStringConvertible {
         return "\(rankWord) of \(suit.name)"
     }
 
-    /// "a 9♥", "an 8♣", "an A♠"
+    /// "a 9♥", "an 8♣", "an A♠", "a Joker"
     public var withArticle: String { Card.article(forRank: rank) + " " + description }
 
     public static func rankName(_ rank: Int) -> String {
         switch rank {
+        case 0: return "Joker"
         case 1: return "A"
         case 11: return "J"
         case 12: return "Q"
@@ -109,7 +135,7 @@ public struct Card: Hashable, Identifiable, CustomStringConvertible {
         }
     }
 
-    /// "a 7", "an 8", "an A"
+    /// "a 7", "an 8", "an A", "a Joker"
     public static func rankWithArticle(_ rank: Int) -> String {
         article(forRank: rank) + " " + rankName(rank)
     }

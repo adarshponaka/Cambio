@@ -249,10 +249,11 @@ struct TableSpacing {
     static let tight = TableSpacing(section: 6, feltTop: 10, feltBottom: 8, felt: 6)
 }
 
-/// "1st · 3 pts" at game over.
+/// "1st · 3 pts" at game over, or "3rd · 15 pts (+10)" for a Cambio caller who wasn't lowest.
 private func resultText(_ state: GameState, player: Int) -> String? {
     guard state.phase == .finished, let score = state.scores().first(where: { $0.player == player }) else { return nil }
-    return "\(ordinal(score.place)) · \(score.total) pts"
+    let penalty = score.penalty > 0 ? " (+\(score.penalty))" : ""
+    return "\(ordinal(score.place)) · \(Points.text(score.total)) pts\(penalty)"
 }
 
 /// "Cambio", whose turn it is, and the rules button.
@@ -474,6 +475,7 @@ private struct CenterArea: View {
 private func feltLine(_ table: TableModel) -> String? {
     let s = table.displayState
     if s.phase == .lobby { return nil }
+    if s.phase == .finished, let penalty = s.penaltyText(for: table.playerID) { return penalty }
     if s.phase == .finished, !s.endReasonText.isEmpty { return s.endReasonText }
     return table.lastMoveText
 }

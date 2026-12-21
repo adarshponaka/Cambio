@@ -29,7 +29,7 @@ public struct Player: Codable, Equatable, Identifiable {
     public var cardCount: Int { hand.reduce(0) { $0 + ($1 == nil ? 0 : 1) } }
     public var hasEmptyHand: Bool { cardCount == 0 }
 
-    /// Score: sum of card values. Empty slots count 0.
+    /// Sum of card values. Empty slots count 0. (The caller penalty is added in `GameState.scores()`.)
     public var total: Int { hand.compactMap { $0 }.reduce(0) { $0 + Card($1).value } }
 }
 
@@ -57,13 +57,17 @@ public enum EndReason: String, Codable {
 
 /// Everything that travels inside an iMessage bubble.
 public struct GameState: Codable, Equatable {
-    public static let currentVersion = 1
+    /// 2: Jokers, red Kings at −1, the black King's look and swap, and the caller penalty. Older apps can't
+    /// play by these rules, so they're told to update instead.
+    public static let currentVersion = 2
     public static let minPlayers = 2
     public static let maxPlayers = 4
     public static let handSize = 4
     public static let maxNameLength = 20
     /// The "bottom two" cards each player sees once at the start (see `HandLayout`).
     public static let openingPeekSlots = [1, 3]
+    /// Added to the Cambio caller's total if anyone finishes lower.
+    public static let callerPenalty = 10
 
     public var v: Int
     public var id: String

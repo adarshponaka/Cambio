@@ -1,8 +1,10 @@
 import XCTest
 @testable import CaboEngine
 
-/// Card id from shorthand like "9H", "10S", "KD", "AC".
+/// Card id from shorthand like "9H", "10S", "KD", "AC", or "XB" / "XR" for the black / red Joker.
 func c(_ text: String) -> Int {
+    if text == "XB" { return Card.blackJoker.id }
+    if text == "XR" { return Card.redJoker.id }
     let suits: [Character: Suit] = ["S": .spades, "H": .hearts, "D": .diamonds, "C": .clubs]
     let faces: [String: Int] = ["A": 1, "J": 11, "Q": 12, "K": 13]
     let suit = suits[text.last!]!
@@ -77,10 +79,10 @@ func allCards(_ engine: Engine) -> [Int] {
         + (engine.turnState.held.map { [$0] } ?? [])
 }
 
-func XCTAssertAll52(_ engine: Engine, file: StaticString = #filePath, line: UInt = #line) {
+func XCTAssertFullDeck(_ engine: Engine, file: StaticString = #filePath, line: UInt = #line) {
     let cards = allCards(engine)
-    XCTAssertEqual(cards.count, 52, "card count", file: file, line: line)
-    XCTAssertEqual(Set(cards), Set(0..<52), "every card exactly once", file: file, line: line)
+    XCTAssertEqual(cards.count, 54, "card count", file: file, line: line)
+    XCTAssertEqual(Set(cards), Set(0..<54), "every card exactly once", file: file, line: line)
 }
 
 func XCTAssertThrowsCabo<T>(

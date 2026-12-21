@@ -13,12 +13,33 @@ final class CardTests: XCTestCase {
         XCTAssertEqual(Card(12).description, "K♠")
         XCTAssertEqual(Card(13).description, "A♥")
         XCTAssertEqual(Card(51).description, "K♣")
-        for card in Card.all {
+        for card in Card.all where !card.isJoker {
             XCTAssertEqual(card.rank, card.id % 13 + 1)
-            XCTAssertEqual(card.suit.rawValue, card.id / 13)
-            XCTAssertEqual(Card(rank: card.rank, suit: card.suit), card)
+            XCTAssertEqual(card.suit?.rawValue, card.id / 13)
+            XCTAssertEqual(Card(rank: card.rank, suit: card.suit!), card)
         }
-        XCTAssertEqual(Set(Card.all.map { $0.description }).count, 52)
+        XCTAssertEqual(Card.all.count, 54)
+        XCTAssertEqual(Card.all.filter { $0.isJoker }, [Card.blackJoker, Card.redJoker])
+        XCTAssertEqual(Set(Card.all.map { $0.spokenName }).count, 54)
+        XCTAssertEqual(Set(Card.all.map { $0.description }).count, 53, "both Jokers read \"Joker\"")
+    }
+
+    func testJokers() {
+        for joker in [card("XB"), card("XR")] {
+            XCTAssertTrue(joker.isJoker)
+            XCTAssertNil(joker.suit)
+            XCTAssertEqual(joker.rank, 0)
+            XCTAssertEqual(joker.value, 0)
+            XCTAssertNil(joker.power)
+            XCTAssertEqual(joker.description, "Joker")
+            XCTAssertEqual(joker.withArticle, "a Joker")
+        }
+        XCTAssertFalse(card("XB").isRed)
+        XCTAssertTrue(card("XR").isRed)
+        XCTAssertEqual(card("XB").spokenName, "black joker")
+        XCTAssertEqual(card("XR").spokenName, "red joker")
+        XCTAssertEqual(Card.rankWithArticle(0), "a Joker")
+        XCTAssertFalse(card("KS").isJoker)
     }
 
     func testValues() {
@@ -27,10 +48,15 @@ final class CardTests: XCTestCase {
         XCTAssertEqual(card("10C").value, 10)
         XCTAssertEqual(card("JS").value, 11)
         XCTAssertEqual(card("QH").value, 12)
-        XCTAssertEqual(card("KD").value, 0)
+        XCTAssertEqual(card("KD").value, -1)
+        XCTAssertEqual(card("KH").value, -1)
         XCTAssertEqual(card("KS").value, 13)
-        XCTAssertEqual(card("KH").value, 13)
         XCTAssertEqual(card("KC").value, 13)
+        XCTAssertEqual(card("XB").value, 0)
+        XCTAssertEqual(card("XR").value, 0)
+        XCTAssertEqual(Points.text(-1), "\u{2212}1")
+        XCTAssertEqual(Points.text(0), "0")
+        XCTAssertEqual(Points.text(12), "12")
     }
 
     func testNamesAndColors() {
@@ -52,12 +78,14 @@ final class CardTests: XCTestCase {
     func testPowers() {
         let expected: [Int: Power?] = [
             1: nil, 2: nil, 3: nil, 4: nil, 5: nil, 6: nil,
-            7: .peek, 8: .peek, 9: .spy, 10: .spy, 11: .swap, 12: .swap, 13: nil,
+            7: .peek, 8: .peek, 9: .spy, 10: .spy, 11: .swap, 12: .swap,
         ]
         for suit in Suit.allCases {
             for (rank, power) in expected {
                 XCTAssertEqual(Card(rank: rank, suit: suit).power, power, "\(rank) of \(suit)")
             }
+            // Black Kings look and swap; red Kings are worth −1 and have no power.
+            XCTAssertEqual(Card(rank: 13, suit: suit).power, suit.isRed ? nil : .lookAndSwap, "king of \(suit)")
         }
     }
 
@@ -76,7 +104,7 @@ final class CardTests: XCTestCase {
 final class LobbyTests: XCTestCase {
     func testNewLobby() throws {
         let state = try GameState.newLobby(hostID: "A", name: "  Ann  ")
-        XCTAssertEqual(state.v, 1)
+        XCTAssertEqual(state.v, GameState.currentVersion)
         XCTAssertEqual(state.phase, .lobby)
         XCTAssertEqual(state.host, "A")
         XCTAssertEqual(state.players.map { $0.name }, ["Ann"])
@@ -129,8 +157,8 @@ final class LobbyTests: XCTestCase {
                 XCTAssertEqual(player.cardCount, 4)
             }
             XCTAssertEqual(state.discard.count, 1)
-            XCTAssertEqual(state.deck.count, 52 - 4 * count - 1)
-            XCTAssertAll52(Engine(state: state))
+            XCTAssertEqual(state.deck.count, 54 - 4 * count - 1)
+            XCTAssertFullDeck(Engine(state: state))
             XCTAssertTrue((0..<count).contains(state.turn))
             XCTAssertNil(state.cabo)
             XCTAssertNil(state.end)
@@ -260,11 +288,88 @@ final class MainActionTests: XCTestCase {
             ("KC", .spy(ref(1, 0))),
             ("KC", .blindSwap(ref(0, 0), ref(1, 0))),
             ("5C", .peekOwn(slot: 0)),
+            ("KH", .look(ref(1, 0))),
+            ("KD", .look(ref(1, 0))),
+            ("9C", .look(ref(1, 0))),
+            ("QC", .look(ref(1, 0))),
+            ("XB", .look(ref(1, 0))),
+            ("XR", .spy(ref(1, 0))),
         ]
         for (top, action) in cases {
             var e = makeEngine([annHand, benHand], deck: ["2C", top])
             XCTAssertRejected(.illegalPower, &e) { try $0.perform(action, by: "A") }
         }
+    }
+
+    func testBlackKingLooksThenSwaps() throws {
+        for top in ["KS", "KC"] {
+            var e = makeEngine([annHand, benHand], deck: ["2C", top])
+            try e.draw(from: .deck, by: "A")
+            XCTAssertEqual(e.heldPower, .lookAndSwap)
+            let seen = try e.perform(.look(ref(1, 2)), by: "A")
+            XCTAssertEqual(seen, card("3H"))
+            XCTAssertEqual(e.state.discard.last, c(top))
+            XCTAssertEqual(e.turnState.pendingLook, ref(1, 2))
+
+            // Nothing else until the choice is made.
+            XCTAssertFalse(e.canEndTurn)
+            XCTAssertFalse(e.canStack)
+            XCTAssertRejected(.mustFinishLook, &e) { try $0.endTurn(by: "A") }
+            XCTAssertRejected(.mustFinishLook, &e) { try $0.stack(StackAttempt(target: ref(0, 0)), by: "A") }
+            XCTAssertRejected(.invalidRef, &e) { try $0.finishLook(swapWith: 9, by: "A") }
+            XCTAssertRejected(.notYourTurn, &e) { try $0.finishLook(swapWith: 0, by: "B") }
+
+            try e.finishLook(swapWith: 0, by: "A")
+            XCTAssertEqual(e.state.players[0].hand[0], c("3H"))
+            XCTAssertEqual(e.state.players[1].hand[2], c("AS"))
+            XCTAssertNil(e.turnState.pendingLook)
+            XCTAssertTrue(e.canEndTurn)
+            XCTAssertRejected(.noPendingLook, &e) { try $0.finishLook(swapWith: 1, by: "A") }
+            try e.endTurn(by: "A")
+            XCTAssertEqual(e.state.last, LastAction(
+                by: 0,
+                text: "Ann used a \(card(top)) to look at one of Ben's cards and swapped for it",
+                refs: [ref(1, 2), ref(0, 0)]
+            ))
+        }
+    }
+
+    func testBlackKingLookWithoutSwapping() throws {
+        var e = makeEngine([annHand, benHand], deck: ["2C", "KS"])
+        try e.perform(.look(ref(1, 0)), by: "A")
+        try e.finishLook(swapWith: nil, by: "A")
+        XCTAssertEqual(e.state.players[0].hand, annHand.map { $0.map(c) })
+        XCTAssertEqual(e.state.players[1].hand, benHand.map { $0.map(c) })
+        try e.endTurn(by: "A")
+        XCTAssertEqual(e.state.last?.text, "Ann used a K♠ to look at one of Ben's cards but didn't swap")
+        XCTAssertEqual(e.state.last?.refs, [ref(1, 0)])
+    }
+
+    func testBlackKingLookSurvivesASnapshot() throws {
+        var e = makeEngine([annHand, benHand], deck: ["2C", "KC"])
+        try e.perform(.look(ref(1, 1)), by: "A")
+        var restored = try JSONDecoder().decode(Engine.self, from: JSONEncoder().encode(e))
+        XCTAssertEqual(restored, e)
+        try restored.finishLook(swapWith: 3, by: "A")
+        XCTAssertEqual(restored.state.players[0].hand[3], c("2H"))
+    }
+
+    func testBlackKingTargetsAreValidated() {
+        var e = makeEngine([["AS", nil, "3S", "4S"], ["AH", nil]], deck: ["KS"])
+        XCTAssertRejected(.mustTargetOpponent, &e) { try $0.perform(.look(ref(0, 0)), by: "A") }
+        XCTAssertRejected(.emptySlot, &e) { try $0.perform(.look(ref(1, 1)), by: "A") }
+        XCTAssertRejected(.invalidRef, &e) { try $0.perform(.look(ref(2, 0)), by: "A") }
+        XCTAssertRejected(.noPendingLook, &e) { try $0.finishLook(swapWith: nil, by: "A") }
+
+        try? e.perform(.look(ref(1, 0)), by: "A")
+        XCTAssertRejected(.emptySlot, &e) { try $0.finishLook(swapWith: 1, by: "A") }
+        XCTAssertNoThrow(try e.finishLook(swapWith: 2, by: "A"))
+    }
+
+    func testRedKingHasNoPower() throws {
+        var e = makeEngine([annHand, benHand], deck: ["2C", "KH"])
+        try e.draw(from: .deck, by: "A")
+        XCTAssertNil(e.heldPower)
     }
 
     func testPowerTargetsAreValidated() {
@@ -483,6 +588,25 @@ final class StackingTests: XCTestCase {
         try e.endTurn(by: "B")
         XCTAssertEqual(try e.stack(StackAttempt(target: ref(0, 4)), by: "A"), .correct(card: card("7C"), needsGive: false))
         XCTAssertEqual(e.state.players[0].hand, [c("9H"), c("2S"), c("3S"), c("4S"), nil])
+    }
+
+    func testJokersStackOnJokers() throws {
+        var e = makeEngine([["XR", "2S", "3S", "4S"], benHand], discard: ["XB"])
+        XCTAssertTrue(e.canStack)
+        XCTAssertEqual(try e.stack(StackAttempt(target: ref(0, 0)), by: "A"), .correct(card: card("XR"), needsGive: false))
+        XCTAssertEqual(e.state.discard.last, c("XR"))
+
+        var miss = makeEngine([["KS", "2S", "3S", "4S"], benHand], discard: ["XB"])
+        if case .wrong(let shown, _) = try miss.stack(StackAttempt(target: ref(0, 0)), by: "A") {
+            XCTAssertEqual(shown, card("KS"))
+        } else {
+            XCTFail("a King isn't a Joker")
+        }
+        XCTAssertEqual(miss.state.last == nil, true)
+        try miss.draw(from: .deck, by: "A")
+        try miss.perform(.discard, by: "A")
+        try miss.endTurn(by: "A")
+        XCTAssertTrue(miss.state.last!.text.contains("tried to stack a Joker on"), miss.state.last!.text)
     }
 
     func testSeveralCorrectStacksInARow() throws {
@@ -736,24 +860,74 @@ final class TurnFlowTests: XCTestCase {
 
 final class ScoringTests: XCTestCase {
     func testTotals() {
-        let e = makeEngine([["AS", "KD", nil, "10H"], ["KS", "2H"], ["QC", "JC", "KH", "7D"]])
-        XCTAssertEqual(e.state.players.map { $0.total }, [11, 15, 43])
+        let e = makeEngine([["AS", "KD", nil, "10H"], ["KS", "2H"], ["QC", "JC", "KH", "7D"], ["XB", "XR", "KH"]])
+        XCTAssertEqual(e.state.players.map { $0.total }, [10, 15, 29, -1])
     }
 
     func testRankingAndTies() {
         let e = makeEngine([["5S", "2S"], ["10H"], ["4D", "3D"], ["KD", "AC"]])
-        // Totals: Ann 7, Ben 10, Cat 7, Dan 1
+        // Totals: Ann 7, Ben 10, Cat 7, Dan 0
         XCTAssertEqual(e.state.scores(), [
-            PlayerScore(player: 3, total: 1, place: 1),
-            PlayerScore(player: 0, total: 7, place: 2),
-            PlayerScore(player: 2, total: 7, place: 2),
-            PlayerScore(player: 1, total: 10, place: 4),
+            PlayerScore(player: 3, cards: 0, place: 1),
+            PlayerScore(player: 0, cards: 7, place: 2),
+            PlayerScore(player: 2, cards: 7, place: 2),
+            PlayerScore(player: 1, cards: 10, place: 4),
         ])
         XCTAssertEqual(e.state.winners, [3])
 
         let tie = makeEngine([["5S", "2S"], ["4D", "3D"], ["10H"]])
         XCTAssertEqual(tie.state.winners, [0, 1], "ties share the win")
         XCTAssertEqual(tie.state.scores().map { $0.place }, [1, 1, 3])
+    }
+
+    private func finished(_ hands: [[String?]], cabo: Int?) -> GameState {
+        var state = makeEngine(hands, cabo: cabo).state
+        state.phase = .finished
+        state.end = .cabo
+        return state
+    }
+
+    func testCallerPenaltyWhenSomeoneIsLower() {
+        // Ann called with 5; Ben has 3.
+        let state = finished([["2S", "3S"], ["AH", "2H"], ["9C"]], cabo: 0)
+        XCTAssertEqual(state.scores(), [
+            PlayerScore(player: 1, cards: 3, place: 1),
+            PlayerScore(player: 2, cards: 9, place: 2),
+            PlayerScore(player: 0, cards: 5, penalty: 10, place: 3),
+        ])
+        XCTAssertEqual(state.scores().last?.total, 15)
+        XCTAssertEqual(state.winners, [1])
+        XCTAssertEqual(state.finalTotal(0), 15)
+        XCTAssertEqual(state.penaltyText(for: "B"), "Ann called Cambio but wasn't lowest")
+        XCTAssertEqual(state.penaltyText(for: nil), "Ann called Cambio but wasn't lowest")
+        XCTAssertEqual(state.penaltyText(for: "A"), "You called Cambio but weren't lowest")
+        XCTAssertEqual(state.winnerLine, "Ben wins with 3")
+    }
+
+    func testNoCallerPenaltyWhenLowestOrTied() {
+        let lowest = finished([["AS", "2S"], ["5H"]], cabo: 0)
+        XCTAssertEqual(lowest.scores().map { $0.penalty }, [0, 0])
+        XCTAssertEqual(lowest.winners, [0])
+        XCTAssertNil(lowest.penaltyText(for: "A"))
+
+        let tied = finished([["2S", "3S"], ["5H"], ["KS"]], cabo: 0)
+        XCTAssertEqual(tied.scores().map { $0.penalty }, [0, 0, 0], "a tie isn't lower")
+        XCTAssertEqual(tied.winners, [0, 1])
+
+        let noCall = finished([["9S"], ["AH"]], cabo: nil)
+        XCTAssertEqual(noCall.scores().map { $0.penalty }, [0, 0])
+
+        var stillPlaying = finished([["9S"], ["AH"]], cabo: 0)
+        stillPlaying.phase = .playing
+        stillPlaying.end = nil
+        XCTAssertEqual(stillPlaying.scores().map { $0.penalty }, [0, 0], "only counted at the end")
+    }
+
+    func testCallerPenaltyCanCostTheWin() {
+        // Ann called with 2 and Ben has 1: Ann ends on 12, behind Cat's 8.
+        let state = finished([["2S"], ["AH"], ["8C"]], cabo: 0)
+        XCTAssertEqual(state.scores().map { $0.player }, [1, 2, 0])
+        XCTAssertEqual(state.scores().map { $0.place }, [1, 2, 3])
     }
 
     func testRematch() throws {
@@ -779,7 +953,7 @@ final class ScoringTests: XCTestCase {
         XCTAssertEqual(next.players.map { $0.hand.count }, [4, 4, 4])
         XCTAssertNil(next.cabo)
         XCTAssertNil(next.end)
-        XCTAssertAll52(Engine(state: next))
+        XCTAssertFullDeck(Engine(state: next))
     }
 
     func testRematchNeedsAFinishedGameAndAPlayer() throws {
@@ -861,14 +1035,23 @@ final class EncodingTests: XCTestCase {
 
     func testRejectsNewerVersions() throws {
         var state = try startedGame(players: 2)
-        state.v = 2
-        XCTAssertThrowsCabo(.unsupportedVersion(2), try GameState.decode(state.encoded()))
+        state.v = GameState.currentVersion + 1
+        XCTAssertThrowsCabo(.unsupportedVersion(3), try GameState.decode(state.encoded()))
+    }
+
+    func testOlderGamesKeepPlayingAtTheCurrentVersion() throws {
+        var state = try startedGame(players: 2)
+        XCTAssertEqual(state.v, 2)
+        state.v = 1
+        let decoded = try GameState.decode(state.encoded())
+        XCTAssertEqual(decoded.v, 2, "anything this build sends needs this build's rules")
+        XCTAssertEqual(state.v, 1, "encoding doesn't change the original")
     }
 
     func testRejectsInvalidState() throws {
         let good = try startedGame(players: 3)
         let breakages: [(String, (inout GameState) -> Void)] = [
-            ("card out of range", { $0.deck.append(52) }),
+            ("card out of range", { $0.deck.append(54) }),
             ("negative card", { $0.players[0].hand[0] = -1 }),
             ("duplicate card", { $0.deck.append($0.discard[0]) }),
             ("turn out of range", { $0.turn = 3 }),
@@ -910,7 +1093,7 @@ final class EncodingTests: XCTestCase {
     func testMainActionCodable() throws {
         let actions: [MainAction] = [
             .callCabo, .swap(.deck, slot: 2), .swap(.discard, slot: 0), .discard,
-            .peekOwn(slot: 3), .spy(ref(2, 1)), .blindSwap(ref(0, 1), ref(3, 4)),
+            .peekOwn(slot: 3), .spy(ref(2, 1)), .blindSwap(ref(0, 1), ref(3, 4)), .look(ref(1, 2)),
         ]
         let decoded = try JSONDecoder().decode([MainAction].self, from: JSONEncoder().encode(actions))
         XCTAssertEqual(decoded, actions)

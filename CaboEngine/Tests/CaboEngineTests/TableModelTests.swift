@@ -140,6 +140,61 @@ final class TableModelTests: XCTestCase {
         XCTAssertEqual(table.step, .afterMain)
     }
 
+    func testBlackKingLookThenSwap() throws {
+        var table = makeTable([annHand, benHand], deck: ["2C", "KS"])
+        _ = try table.perform(.drawFromDeck)
+        XCTAssertEqual(table.step, .holding(.deck, .lookAndSwap))
+        XCTAssertEqual(titles(table), ["Discard", "Use power: Look & swap"])
+
+        _ = try table.perform(.usePower)
+        XCTAssertEqual(table.instruction, "Tap another player's card to look at")
+        XCTAssertEqual(table.validTargets, Set((0..<4).map { ref(1, $0) }))
+
+        _ = try table.tap(ref(1, 2))
+        XCTAssertEqual(table.step, .trading(ref(1, 2), card("3H")))
+        XCTAssertEqual(table.instruction, "Ben's card is the 3♥. Tap one of yours to swap for it")
+        XCTAssertEqual(faceUpRefs(table), [ref(1, 2)])
+        XCTAssertEqual(table.highlight(at: ref(1, 2)), .picked)
+        XCTAssertFalse(table.isDimmed(ref(1, 2)))
+        XCTAssertTrue(table.isDimmed(ref(1, 0)))
+        XCTAssertEqual(table.validTargets, Set((0..<4).map { ref(0, $0) }))
+        XCTAssertEqual(titles(table), ["Don't swap"])
+        XCTAssertTrue(table.isPicking)
+
+        // A snapshot mid-look comes back in the same place.
+        let restored = try JSONDecoder().decode(TableModel.self, from: JSONEncoder().encode(table))
+        XCTAssertEqual(restored.step, .trading(ref(1, 2), card("3H")))
+
+        _ = try table.tap(ref(0, 0))
+        XCTAssertEqual(table.step, .afterMain)
+        XCTAssertEqual(table.displayState.players[0].hand[0], c("3H"))
+        XCTAssertEqual(table.displayState.players[1].hand[2], c("AS"))
+        XCTAssertEqual(table.flash, "You took Ben's 3♥.")
+        XCTAssertEqual(faceUpRefs(table), [])
+
+        let update = try table.perform(.endTurn)
+        XCTAssertEqual(update.send?.last?.text, "Ann used a K♠ to look at one of Ben's cards and swapped for it")
+    }
+
+    func testBlackKingLookWithoutSwapping() throws {
+        var table = makeTable([annHand, benHand], deck: ["2C", "KC"])
+        _ = try table.perform(.drawFromDeck)
+        _ = try table.perform(.usePower)
+        _ = try table.tap(ref(1, 0))
+        _ = try table.perform(.dontSwap)
+        XCTAssertEqual(table.step, .afterMain)
+        XCTAssertEqual(table.flash, "You kept your cards.")
+        XCTAssertEqual(faceUpRefs(table), [])
+        XCTAssertEqual(table.displayState.players[0].hand, annHand.map { $0.map(c) })
+    }
+
+    func testRedKingIsJustACard() throws {
+        var table = makeTable([annHand, benHand], deck: ["2C", "KD"])
+        _ = try table.perform(.drawFromDeck)
+        XCTAssertEqual(table.step, .holding(.deck, nil))
+        XCTAssertEqual(titles(table), ["Discard"])
+    }
+
     func testPeekShowsYourOwnCard() throws {
         var table = makeTable([annHand, benHand], deck: ["2C", "7C"])
         _ = try table.perform(.drawFromDeck)
@@ -339,12 +394,12 @@ final class DisplayTextTests: XCTestCase {
         XCTAssertEqual(makeEngine([annHand, benHand]).state.subcaption, "Ann's turn")
         XCTAssertEqual(makeEngine([annHand, benHand], cabo: 1).state.subcaption, "Ann's turn · Cambio called!")
 
-        var finished = makeEngine([["AS", "2S"], ["3H"], ["KD", "3D"]]).state
+        var finished = makeEngine([["AS", "2S"], ["3H"], ["KD", "4D"]]).state
         finished.phase = .finished
         finished.end = .cabo
         XCTAssertEqual(finished.subcaption, "Ann, Ben and Cat tie with 3")
         finished.players[2].hand = [c("KD")] as [Int?]
-        XCTAssertEqual(finished.subcaption, "Cat wins with 0")
+        XCTAssertEqual(finished.subcaption, "Cat wins with \u{2212}1")
         XCTAssertEqual(finished.endReasonText, "The Cambio round is over")
     }
 
@@ -377,6 +432,14 @@ final class DisplayTextTests: XCTestCase {
         finished.players[1].hand = [c("3H")]
         XCTAssertEqual(finished.bubbleHeadline(for: "B"), "You tied for the win!")
         XCTAssertEqual(finished.resultHeadline(for: "Z"), "It's a tie!")
+
+        // Ann called Cambio on 3 but Ben has 2: Ben wins and Ann's 3 becomes 13.
+        finished.cabo = 0
+        finished.players[1].hand = [c("2H")]
+        XCTAssertEqual(finished.bubbleHeadline(for: "B"), "You win with 2!")
+        XCTAssertEqual(finished.bubbleHeadline(for: "A"), "Ben wins with 2")
+        XCTAssertEqual(finished.resultHeadline(for: "A"), "Ben wins!")
+        XCTAssertEqual(finished.finalTotal(0), 13)
     }
 
     func testLobbyStatusLines() throws {
@@ -454,6 +517,10 @@ final class TableSimulationTests: XCTestCase {
             if case .revealing(let shown, let card) = table.step {
                 XCTAssertEqual(shown, ref, label)
                 XCTAssertEqual(table.displayState.card(at: ref), card, label)
+            } else if case .trading(let shown, let card) = table.step {
+                XCTAssertEqual(shown, ref, label)
+                XCTAssertNotEqual(shown.p, table.myIndex, "a King looks at someone else's card: \(label)")
+                XCTAssertEqual(table.displayState.card(at: ref), card, label)
             } else {
                 XCTAssertEqual(table.shownGuess, ref, "only a wrong guess may be face up: \(label)")
             }
@@ -490,7 +557,7 @@ final class TableSimulationTests: XCTestCase {
 
         // After a while, make progress so the turn ends.
         if steps > 25 {
-            for action in [TableAction.doneRevealing, .doneStacking, .endTurn, .discardHeld, .drawFromDeck, .takeDiscard]
+            for action in [TableAction.doneRevealing, .dontSwap, .doneStacking, .endTurn, .discardHeld, .drawFromDeck, .takeDiscard]
             where buttons.contains(action) {
                 return .button(action)
             }

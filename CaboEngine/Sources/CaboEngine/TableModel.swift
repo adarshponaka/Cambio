@@ -23,6 +23,8 @@ public enum SlotHighlight: Equatable {
 public enum TableAction: String, CaseIterable, Codable {
     case gotIt, drawFromDeck, takeDiscard, callCabo, startStacking, doneStacking
     case discardHeld, usePower, putBack, back, doneRevealing, endTurn
+    /// After a black King's look: keep your own cards.
+    case dontSwap
 }
 
 public struct TableButton: Equatable {
@@ -80,6 +82,8 @@ public struct TableModel: Codable, Equatable {
         case holding(Source, Power?)
         case choosingTargets(Power, [CardRef])
         case revealing(CardRef, Card)
+        /// A black King's look: this card is face up; tap one of yours to swap for it, or don't swap.
+        case trading(CardRef, Card)
         case stacking
         case giving(to: Int)
         case afterMain
@@ -160,6 +164,7 @@ public struct TableModel: Codable, Equatable {
             return .waiting(s.currentPlayer?.name ?? "")
         }
         if let give = e.turnState.pendingGive { return .giving(to: give.p) }
+        if let look = e.turnState.pendingLook, let card = e.state.card(at: look) { return .trading(look, card) }
         if case .revealing(let ref) = mode, let id = revealed[ref] { return .revealing(ref, Card(id)) }
         if e.heldCard != nil, let source = e.turnState.heldFrom {
             if case .choosingTargets(let picked) = mode, let power = e.heldPower {
@@ -174,7 +179,7 @@ public struct TableModel: Codable, Equatable {
     /// True while the player is choosing a card to tap.
     public var isPicking: Bool {
         switch step {
-        case .holding, .choosingTargets, .stacking, .giving: return true
+        case .holding, .choosingTargets, .trading, .stacking, .giving: return true
         default: return false
         }
     }
@@ -186,9 +191,9 @@ public struct TableModel: Codable, Equatable {
         guard let me = myIndex else { return [] }
         let occupied = displayState.occupiedRefs
         switch step {
-        case .holding, .giving, .choosingTargets(.peek, _):
+        case .holding, .giving, .trading, .choosingTargets(.peek, _):
             return Set(occupied.filter { $0.p == me })
-        case .choosingTargets(.spy, _):
+        case .choosingTargets(.spy, _), .choosingTargets(.lookAndSwap, _):
             return Set(occupied.filter { $0.p != me })
         case .choosingTargets(.swap, let picked):
             return Set(occupied).subtracting(picked)
@@ -201,15 +206,20 @@ public struct TableModel: Codable, Equatable {
 
     public func isPicked(_ ref: CardRef) -> Bool {
         if case .choosingTargets(let picked) = mode { return picked.contains(ref) }
-        return false
+        return ref == lookedAt
     }
 
-    /// What a slot looks like to this player. Cards are face up only at game over, while a peek/spy result is
-    /// showing, or for a moment after a wrong stack.
+    /// The card being looked at with a black King, until the player swaps for it or doesn't.
+    private var lookedAt: CardRef? {
+        isMyTurn ? engine?.turnState.pendingLook : nil
+    }
+
+    /// What a slot looks like to this player. Cards are face up only at game over, while a peek/spy/look result
+    /// is showing, or for a moment after a wrong stack.
     public func face(at ref: CardRef) -> SlotFace {
         let s = displayState
         guard let card = s.card(at: ref) else { return .empty }
-        if s.phase == .finished || shownGuess == ref || revealed[ref] == card.id { return .up(card) }
+        if s.phase == .finished || shownGuess == ref || revealed[ref] == card.id || lookedAt == ref { return .up(card) }
         return .down
     }
 
@@ -281,6 +291,8 @@ public struct TableModel: Codable, Equatable {
             return [TableButton(.back, "Back")]
         case .revealing:
             return [TableButton(.doneRevealing, "Done", primary: true)]
+        case .trading:
+            return [TableButton(.dontSwap, "Don't swap")]
         case .stacking:
             return [TableButton(.doneStacking, "Done stacking")]
         case .afterMain:
@@ -323,11 +335,14 @@ public struct TableModel: Codable, Equatable {
             case .peek: return "Tap one of your cards to peek"
             case .spy: return "Tap another player's card to spy on"
             case .swap: return picked.isEmpty ? "Tap two cards to swap" : "Tap one more card to swap"
+            case .lookAndSwap: return "Tap another player's card to look at"
             }
         case .revealing(let ref, let card):
             return ref.p == myIndex
                 ? "Your card is the \(card). Remember it!"
                 : "\(s.name(ref.p))'s card is the \(card). Remember it!"
+        case .trading(let ref, let card):
+            return "\(s.name(ref.p))'s card is the \(card). Tap one of yours to swap for it"
         case .stacking:
             return "Tap any card you think is \(Card.rankWithArticle(s.topDiscard?.rank ?? 1))"
         case .giving(let p):
@@ -405,6 +420,9 @@ public struct TableModel: Codable, Equatable {
             mode = .normal
         case .endTurn:
             try e.endTurn(by: playerID)
+        case .dontSwap:
+            try e.finishLook(swapWith: nil, by: playerID)
+            setFlash("You kept your cards.", .info)
         }
         return commit(e, feedback: .select)
     }
@@ -434,7 +452,16 @@ public struct TableModel: Codable, Equatable {
                 try e.perform(.blindSwap(first, ref), by: playerID)
                 mode = .normal
                 setFlash("Swapped. Nobody saw the cards.", .info)
+            case .lookAndSwap:
+                try e.perform(.look(ref), by: playerID)
+                mode = .normal
+                clearFlash()
             }
+            return commit(e, feedback: .select)
+
+        case .trading(let look, let card):
+            try e.finishLook(swapWith: ref.s, by: playerID)
+            setFlash("You took \(e.state.name(look.p))'s \(card).", .info)
             return commit(e, feedback: .select)
 
         case .stacking:
@@ -531,11 +558,24 @@ extension GameState {
         players.indices.contains(index) ? players[index].name : "?"
     }
 
+    /// A finished player's score, caller penalty included.
+    public func finalTotal(_ index: Int) -> Int {
+        scores().first { $0.player == index }?.total ?? 0
+    }
+
+    /// "Sam called Cambio but wasn't lowest", or "You called Cambio but weren't lowest" for Sam. Nil if there's
+    /// no caller penalty.
+    public func penaltyText(for viewer: String?) -> String? {
+        guard let score = scores().first(where: { $0.penalty > 0 }) else { return nil }
+        if let viewer = viewer, index(of: viewer) == score.player { return "You called Cambio but weren't lowest" }
+        return "\(name(score.player)) called Cambio but wasn't lowest"
+    }
+
     /// "Jo wins with 7", "Jo and Sam tie with 7"
     public var winnerLine: String {
         let winners = self.winners
         guard let first = winners.first else { return "Game over" }
-        let total = players[first].total
+        let total = Points.text(finalTotal(first))
         if winners.count == 1 { return "\(players[first].name) wins with \(total)" }
         let names = winners.map { players[$0].name }
         return "\(names.dropLast().joined(separator: ", ")) and \(names.last!) tie with \(total)"
@@ -574,7 +614,7 @@ extension GameState {
         case .finished:
             let winners = self.winners
             if let me = me, winners.contains(me), let first = winners.first {
-                return winners.count == 1 ? "You win with \(players[first].total)!" : "You tied for the win!"
+                return winners.count == 1 ? "You win with \(Points.text(finalTotal(first)))!" : "You tied for the win!"
             }
             return winnerLine
         }

@@ -5,8 +5,11 @@ extension GameState {
     public static let queryItemName = "s"
 
     /// base64url-encoded JSON.
+    /// A game from an older version goes out at the current version: it's being played by the current rules now.
     public func encoded() throws -> String {
-        let data = try JSONEncoder().encode(self)
+        var current = self
+        current.v = max(v, GameState.currentVersion)
+        let data = try JSONEncoder().encode(current)
         return Base64URL.encode(data)
     }
 

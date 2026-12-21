@@ -36,11 +36,11 @@ Data collection: **No, we do not collect data from this app.** (No accounts, ana
 > HOW IT WORKS
 > • Everyone gets four face-down cards. You see your bottom two once, so memorize them.
 > • On your turn, draw a card and swap it into your hand, or discard it.
-> • Cards from 7 to Queen have powers: peek at one of your cards, spy on someone else's, or swap two cards without looking.
+> • Sevens to Queens and black Kings have powers: peek at one of your cards, spy on someone else's, swap two cards without looking, or look at a card and take it.
 > • Spot a card that matches the top of the discard pile? Stack it to get rid of it, even if it's someone else's.
-> • Think you have the lowest total? Call Cambio. Everyone else gets one last turn, then every card flips up.
+> • Think you have the lowest total? Call Cambio. Everyone else gets one last turn, then every card flips up. Call it wrong and you take 10 extra points.
 >
-> Lowest total wins. Jacks are 11, Queens 12 and Kings 13, except the King of Diamonds, which is worth 0.
+> Lowest total wins. Jacks are 11, Queens 12 and black Kings 13. Red Kings are worth −1 and the two Jokers 0.
 >
 > MADE FOR GROUP CHATS
 > • Take your turn whenever you open the chat.
@@ -79,6 +79,6 @@ card game,imessage,messages,group chat,friends,multiplayer,party,memory,golf,tur
 
 **What to Test**
 
-> Start a game in any iMessage conversation, invite friends and play a full round. Tell us if anything looks wrong, a move doesn't send, or a bubble shows the wrong turn.
+> Start a game in any iMessage conversation, invite friends and play a full round. New in this build: two Jokers (worth 0), red Kings worth −1, black Kings that let you look at someone's card and take it, and a 10-point penalty for calling Cambio when you're not lowest. Everyone in a game needs this build. Tell us if anything looks wrong, a move doesn't send, or a bubble shows the wrong turn.
 
 Feedback email: adarshponaka@gmail.com. Review notes: same as App Review above.

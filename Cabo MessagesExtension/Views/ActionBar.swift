@@ -87,6 +87,7 @@ struct ActionBar: View {
         case .back: return "chevron.backward"
         case .doneRevealing: return "eye.slash.fill"
         case .endTurn: return "checkmark.circle.fill"
+        case .dontSwap: return "xmark"
         }
     }
 }

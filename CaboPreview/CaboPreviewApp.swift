@@ -285,7 +285,7 @@ final class Harness: ObservableObject {
             return .button(.callCabo)
         }
         if steps > 25 {
-            for action in [TableAction.doneRevealing, .doneStacking, .endTurn, .discardHeld, .drawFromDeck, .takeDiscard]
+            for action in [TableAction.doneRevealing, .dontSwap, .doneStacking, .endTurn, .discardHeld, .drawFromDeck, .takeDiscard]
             where buttons.contains(action) {
                 return .button(action)
             }
@@ -621,14 +621,14 @@ struct StoreShot: Identifiable {
         StoreShot(id: "bubbles", title: "Every move\nis a message", subtitle: "The bubble always says whose turn it is."),
         StoreShot(id: "peek", title: "Memorize two cards", subtitle: "You only see them once.",
                   scenario: .named("peek")),
-        StoreShot(id: "spy", title: "Peek, spy and swap", subtitle: "Cards from 7 to Queen have powers.",
+        StoreShot(id: "spy", title: "Peek, spy and swap", subtitle: "Sevens to Queens and black Kings have powers.",
                   scenario: .named("choose-spy"), steps: [.tap(1, 0)]),
         StoreShot(id: "call", title: "Call Cambio", subtitle: "Think you're lowest? Everyone else gets one last turn.",
                   scenario: .named("cabo-round")),
         // A low winning total makes the point better than the regular game-over fixture.
         StoreShot(id: "win", title: "Lowest total wins", subtitle: "Every card flips up at the end.",
                   scenario: Scenario(id: "store-win", title: "Game over · low winning total", make: {
-                      Fixture.table([["AS", "KD", "2C", nil], ["9S", "2H", "JD", "4C"]], cabo: 0, phase: .finished, end: .cabo)
+                      Fixture.table([["AS", "KD", "XR", "2C"], ["9S", "2H", "JD", "4C"]], cabo: 0, phase: .finished, end: .cabo)
                   })),
     ]
 }

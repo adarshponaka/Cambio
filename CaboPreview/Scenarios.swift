@@ -73,6 +73,15 @@ extension Scenario {
         Scenario(id: "choose-swap", title: "Blind swap · one card picked",
                  make: { Fixture.table(hands(4), deckTop: ["JH"]) },
                  steps: [.action(.drawFromDeck), .action(.usePower), .tap(1, 0)]),
+        Scenario(id: "choose-look", title: "Black King · choosing a card",
+                 make: { Fixture.table(hands(3), deckTop: ["KS"]) },
+                 steps: [.action(.drawFromDeck), .action(.usePower)]),
+        Scenario(id: "trading", title: "Black King · swap or keep",
+                 make: { Fixture.table(hands(3), deckTop: ["KC"]) },
+                 steps: [.action(.drawFromDeck), .action(.usePower), .tap(1, 2)]),
+        Scenario(id: "trading-4p", title: "Black King · swap or keep, 4 players",
+                 make: { Fixture.table(hands(4), deckTop: ["KS"]) },
+                 steps: [.action(.drawFromDeck), .action(.usePower), .tap(2, 3)]),
         Scenario(id: "revealing-peek", title: "Peek · card revealed",
                  make: { Fixture.table(hands(2), deckTop: ["8C"]) },
                  steps: [.action(.drawFromDeck), .action(.usePower), .tap(0, 1)]),
@@ -125,15 +134,29 @@ extension Scenario {
                  }),
         Scenario(id: "finished-4p-tie", title: "Game over · 4 players, tie",
                  make: {
-                     Fixture.table([["AS", "2S", nil, nil], ["3D", nil], ["KD", "3C"], ["10S", "9C", "QH", "4H"]],
+                     Fixture.table([["AS", "2S", nil, nil], ["3D", "XB"], ["KD", "4C"], ["10S", "9C", "QH", "4H"]],
                                    cabo: 0, phase: .finished, end: .cabo)
                  }),
         Scenario(id: "finished-table", title: "Game over · results closed", viewer: 3,
                  make: {
-                     Fixture.table([["AS", "2S", nil, nil], ["3D", nil], ["KD", "3C"], ["10S", "9C", "QH", "4H"]],
+                     Fixture.table([["AS", "2S", nil, nil], ["3D", "XB"], ["KD", "4C"], ["10S", "9C", "QH", "4H"]],
                                    cabo: 0, phase: .finished, end: .cabo)
                  },
                  steps: [.hideResults]),
+
+        Scenario(id: "finished-penalty", title: "Game over · caller wasn't lowest",
+                 make: {
+                     Fixture.table([["4S", "3H", "2C", nil], ["AH", "KD", "2D", "XR"], ["6S", "KS", "8D"]],
+                                   cabo: 0, phase: .finished, end: .cabo)
+                 }),
+        Scenario(id: "finished-penalty-table", title: "Game over · penalty, results closed",
+                 make: {
+                     Fixture.table([["4S", "3H", "2C", nil], ["AH", "KD", "2D", "XR"], ["6S", "KS", "8D"]],
+                                   cabo: 0, phase: .finished, end: .cabo)
+                 },
+                 steps: [.hideResults]),
+        Scenario(id: "jokers-peek", title: "Opening peek · a Joker and a red King", peeked: false,
+                 make: { Fixture.table([["9S", "XR", "QC", "KH"], ["2H", "XB", "JD", "4C"]]) }),
 
         // Other screens
         Scenario(id: "rules", title: "Rules sheet", scrolls: true, make: { Fixture.table(hands(2)) }, steps: [.showRules]),
@@ -191,8 +214,10 @@ enum Fixture {
 
     static func id(_ player: Int) -> String { "P\(player)" }
 
-    /// Card id from shorthand like "9H", "10S", "KD".
+    /// Card id from shorthand like "9H", "10S", "KD", or "XB" / "XR" for the black / red Joker.
     static func card(_ text: String) -> Int {
+        if text == "XB" { return Card.blackJoker.id }
+        if text == "XR" { return Card.redJoker.id }
         let suits: [Character: Suit] = ["S": .spades, "H": .hearts, "D": .diamonds, "C": .clubs]
         let faces: [String: Int] = ["A": 1, "J": 11, "Q": 12, "K": 13]
         let rankText = String(text.dropLast())

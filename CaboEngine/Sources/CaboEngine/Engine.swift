@@ -24,6 +24,8 @@ public enum CaboError: Error, Equatable, LocalizedError {
     case wrongSource
     case mustGiveCard
     case noPendingGive
+    case mustFinishLook
+    case noPendingLook
     case giveNotAllowed
     case deckEmpty
     case discardEmpty
@@ -60,6 +62,8 @@ public enum CaboError: Error, Equatable, LocalizedError {
         case .wrongSource: return "You can't do that with this card."
         case .mustGiveCard: return "Pick one of your cards to give first."
         case .noPendingGive: return "You don't owe anyone a card."
+        case .mustFinishLook: return "Swap the card or keep yours first."
+        case .noPendingLook: return "You haven't looked at a card with a King."
         case .giveNotAllowed: return "You only give a card when stacking someone else's card."
         case .deckEmpty: return "The deck is empty."
         case .discardEmpty: return "The discard pile is empty."
@@ -80,9 +84,21 @@ public enum CaboError: Error, Equatable, LocalizedError {
 
 public struct PlayerScore: Equatable {
     public let player: Int
-    public let total: Int
+    /// What the cards add up to.
+    public let cards: Int
+    /// Points added for calling Cambio when someone else finished lower.
+    public let penalty: Int
     /// 1 = winner. Ties share a place (1, 1, 3).
     public let place: Int
+
+    public init(player: Int, cards: Int, penalty: Int = 0, place: Int) {
+        self.player = player
+        self.cards = cards
+        self.penalty = penalty
+        self.place = place
+    }
+
+    public var total: Int { cards + penalty }
     public var isWinner: Bool { place == 1 }
 }
 
@@ -156,13 +172,20 @@ extension GameState {
         seq += 1
     }
 
-    /// Players ranked by total, lowest first. Ties share a place.
+    /// Players ranked by total, lowest first. Ties share a place. At game over, whoever called Cambio gets
+    /// `callerPenalty` extra points if anyone's cards add up to less than theirs (a tie is fine).
     public func scores() -> [PlayerScore] {
-        let totals = players.map { $0.total }
+        let cards = players.map { $0.total }
+        var penalties = players.map { _ in 0 }
+        if phase == .finished, let caller = cabo, cards.indices.contains(caller),
+           cards.indices.contains(where: { $0 != caller && cards[$0] < cards[caller] }) {
+            penalties[caller] = GameState.callerPenalty
+        }
+        let totals = cards.indices.map { cards[$0] + penalties[$0] }
         return players.indices
             .sorted { totals[$0] != totals[$1] ? totals[$0] < totals[$1] : $0 < $1 }
             .map { p in
-                PlayerScore(player: p, total: totals[p], place: 1 + totals.filter { $0 < totals[p] }.count)
+                PlayerScore(player: p, cards: cards[p], penalty: penalties[p], place: 1 + totals.filter { $0 < totals[p] }.count)
             }
     }
 
@@ -218,6 +241,9 @@ public enum MainAction: Codable, Equatable {
     case spy(CardRef)
     /// J/Q drawn from the deck: swap any two cards on the table without looking.
     case blindSwap(CardRef, CardRef)
+    /// Black K drawn from the deck: look at another player's card. Then `finishLook(swapWith:by:)` swaps it for
+    /// one of yours, or keeps yours.
+    case look(CardRef)
 }
 
 public struct StackAttempt: Codable, Equatable {
@@ -253,6 +279,8 @@ public struct TurnState: Codable, Equatable {
     public var heldFrom: Source?
     /// Another player's slot emptied by a correct stack, waiting for one of the stacker's cards.
     public var pendingGive: CardRef?
+    /// A card looked at with a black King, waiting for the choice to swap it for one of the player's own.
+    public var pendingLook: CardRef?
     public var log: [String] = []
     public var refs: [CardRef] = []
 
@@ -299,7 +327,7 @@ public struct Engine: Codable, Equatable {
         turnState.heldFrom == .deck ? heldCard?.power : nil
     }
 
-    private var isBusy: Bool { turnState.held != nil || turnState.pendingGive != nil }
+    private var isBusy: Bool { turnState.held != nil || turnState.pendingGive != nil || turnState.pendingLook != nil }
 
     public var canStack: Bool {
         isPlaying && !turnState.stackingLocked && !isBusy && !state.discard.isEmpty
@@ -402,6 +430,10 @@ public struct Engine: Codable, Equatable {
             guard a != b else { throw CaboError.sameCard }
             _ = try card(at: a)
             _ = try card(at: b)
+        case .look(let ref):
+            guard drawn.power == .lookAndSwap else { throw CaboError.illegalPower }
+            guard ref.p != me else { throw CaboError.mustTargetOpponent }
+            _ = try card(at: ref)
         }
 
         // Commit the draw.
@@ -451,14 +483,40 @@ public struct Engine: Codable, Equatable {
             addRef(a)
             addRef(b)
             log("used \(drawn.withArticle) to \(blindSwapPhrase(a, b, me: me))")
+        case .look(let ref):
+            state.discard.append(cardID)
+            revealed = state.card(at: ref)
+            addRef(ref)
+            turnState.pendingLook = ref
+            log("used \(drawn.withArticle) to look at one of \(name(ref.p))'s cards")
         }
         return revealed
+    }
+
+    /// After a black King's look: swaps the card looked at for one of your own (`slot`), or keeps your cards (nil).
+    public mutating func finishLook(swapWith slot: Int?, by playerID: String) throws {
+        let me = try actor(playerID)
+        guard let target = turnState.pendingLook else { throw CaboError.noPendingLook }
+        if let slot = slot {
+            let mine = CardRef(p: me, s: slot)
+            _ = try card(at: mine)
+            let myCard = state.players[me].hand[slot]
+            state.players[me].hand[slot] = state.players[target.p].hand[target.s]
+            state.players[target.p].hand[target.s] = myCard
+            addRef(mine)
+        }
+        // Finish the "used a K♠ to look at..." line, which is always the last one.
+        if let last = turnState.log.indices.last {
+            turnState.log[last] += slot == nil ? " but didn't swap" : " and swapped for it"
+        }
+        turnState.pendingLook = nil
     }
 
     /// Claims a face-down card has the same rank as the top discard.
     public mutating func stack(_ attempt: StackAttempt, by playerID: String) throws -> StackResult {
         let me = try actor(playerID)
         guard turnState.pendingGive == nil else { throw CaboError.mustGiveCard }
+        guard turnState.pendingLook == nil else { throw CaboError.mustFinishLook }
         guard turnState.held == nil else { throw CaboError.holdingCard }
         guard !turnState.stackingLocked else { throw CaboError.stackingLocked }
         guard let top = state.topDiscard else { throw CaboError.discardEmpty }
@@ -524,6 +582,7 @@ public struct Engine: Codable, Equatable {
     public mutating func endTurn(by playerID: String) throws {
         _ = try actor(playerID)
         guard turnState.pendingGive == nil else { throw CaboError.mustGiveCard }
+        guard turnState.pendingLook == nil else { throw CaboError.mustFinishLook }
         guard turnState.held == nil else { throw CaboError.holdingCard }
         guard turnState.mainDone else { throw CaboError.mainActionRequired }
 

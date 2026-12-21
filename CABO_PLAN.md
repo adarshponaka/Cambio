@@ -1,4 +1,6 @@
 > Players now see this game as **Cambio** (on the App Store, "Cambio Cards"). This plan predates the rename; the code keeps the Cabo name internally. See README.md.
+>
+> **Rules changed since this plan (game format v2):** the deck has 54 cards (two Jokers, worth 0); red Kings are worth −1; black Kings have a look-and-swap power (look at another player's card, then swap it for one of yours or don't); and whoever calls Cambio gets +10 if anyone finishes strictly lower. Builds that only know v1 are told to update when they open a v2 game. The card values and powers below are the original rules.
 
 # Cabo for iMessage — Build Plan
 

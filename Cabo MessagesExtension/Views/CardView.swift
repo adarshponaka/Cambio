@@ -170,7 +170,9 @@ private struct CardFace: View {
             RoundedRectangle(cornerRadius: corner, style: .continuous).fill(palette.cardFace)
             RoundedRectangle(cornerRadius: corner, style: .continuous).stroke(palette.cardEdge, lineWidth: 1)
 
-            if width >= 48 {
+            if card.isJoker {
+                joker(color)
+            } else if width >= 48 {
                 center(color)
                 // One upright index only: a rotated 9 in the other corner reads as a 6.
                 cornerIndex(color)
@@ -179,21 +181,52 @@ private struct CardFace: View {
             } else {
                 VStack(spacing: -width * 0.04) {
                     Text(card.rankName).font(.system(size: width * 0.38, weight: .semibold))
-                    Text(card.suit.symbol).font(.system(size: width * 0.32))
+                    Text(card.symbol).font(.system(size: width * 0.32))
                 }
                 .foregroundColor(color)
             }
 
-            if card.value == 0 && width >= 40 {
-                // K♦ is worth 0. A small hint so players don't have to remember. (Too cramped on tiny cards.)
-                Text("0")
+            if card.value <= 0 && width >= 40 {
+                // Red Kings (−1) and Jokers (0) score differently from what's printed. A small hint so players
+                // don't have to remember. (Too cramped on tiny cards.)
+                Text(Points.text(card.value))
                     .font(.system(size: max(9, width * 0.15), weight: .bold))
                     .foregroundColor(.white)
                     .padding(.horizontal, width * 0.05)
-                    .background(Capsule().fill(palette.cardRed))
+                    .background(Capsule().fill(color))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(width * 0.07)
             }
+        }
+    }
+
+    /// A big star, with JOKER spelled down the corner on larger cards.
+    @ViewBuilder private func joker(_ color: Color) -> some View {
+        if width >= 48 {
+            Image(systemName: "star.fill")
+                .font(.system(size: width * 0.4))
+                .foregroundColor(color)
+                .offset(x: width * 0.07, y: width * 0.04)
+            VStack(spacing: -width * 0.035) {
+                ForEach(Array("JOKER".enumerated()), id: \.offset) { _, letter in
+                    Text(String(letter))
+                }
+            }
+            .font(.system(size: width * 0.13, weight: .bold))
+            .foregroundColor(color)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(.leading, width * 0.09)
+            .padding(.top, width * 0.07)
+        } else {
+            VStack(spacing: width * 0.04) {
+                Image(systemName: "star.fill").font(.system(size: width * 0.36))
+                Text("JOKER")
+                    .font(.system(size: width * 0.17, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+            .foregroundColor(color)
+            .padding(.horizontal, width * 0.06)
         }
     }
 
@@ -207,7 +240,7 @@ private struct CardFace: View {
                 VStack(spacing: -width * 0.03) {
                     Text(card.rankName)
                         .font(.system(size: width * 0.4, weight: .semibold))
-                    Text(card.suit.symbol)
+                    Text(card.symbol)
                         .font(.system(size: width * 0.19))
                 }
                 .foregroundColor(color)
@@ -216,12 +249,12 @@ private struct CardFace: View {
             .padding(.bottom, width * 0.12)
             .padding(.horizontal, width * 0.16)
         case 1:
-            Text(card.suit.symbol)
+            Text(card.symbol)
                 .font(.system(size: width * 0.6))
                 .foregroundColor(color)
                 .offset(y: width * 0.06)
         default:
-            Text(card.suit.symbol)
+            Text(card.symbol)
                 .font(.system(size: width * 0.48))
                 .foregroundColor(color)
                 .offset(x: width * 0.06, y: width * 0.1)
@@ -231,7 +264,7 @@ private struct CardFace: View {
     private func cornerIndex(_ color: Color) -> some View {
         VStack(spacing: -width * 0.02) {
             Text(card.rankName).font(.system(size: width * 0.26, weight: .semibold))
-            Text(card.suit.symbol).font(.system(size: width * 0.18))
+            Text(card.symbol).font(.system(size: width * 0.18))
         }
         .foregroundColor(color)
     }

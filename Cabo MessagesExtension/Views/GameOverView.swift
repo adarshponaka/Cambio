@@ -27,6 +27,13 @@ struct GameOverView: View {
                 Text(s.endReasonText)
                     .font(Theme.font(.subheadline))
                     .foregroundColor(palette.secondaryText)
+                if let penalty = s.penaltyText(for: table.playerID) {
+                    Text(penalty)
+                        .font(Theme.font(.subheadline, .semibold))
+                        .foregroundColor(palette.failure)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
 
             VStack(spacing: 6) {
@@ -35,6 +42,8 @@ struct GameOverView: View {
                         place: score.place,
                         name: s.name(score.player),
                         total: appeared ? score.total : 0,
+                        cards: score.cards,
+                        penalty: score.penalty,
                         isWinner: score.isWinner,
                         isMe: score.player == table.myIndex,
                         calledCabo: s.cabo == score.player
@@ -76,6 +85,8 @@ private struct ScoreRow: View {
     let place: Int
     let name: String
     let total: Int
+    let cards: Int
+    let penalty: Int
     let isWinner: Bool
     let isMe: Bool
     let calledCabo: Bool
@@ -87,11 +98,27 @@ private struct ScoreRow: View {
                 .monospacedDigit()
                 .foregroundColor(isWinner ? palette.accent : palette.secondaryText)
                 .frame(width: 34, alignment: .leading)
-            Text(isMe ? "\(name) (you)" : name)
-                .font(Theme.font(.body, isMe ? .semibold : .regular))
-                .foregroundColor(palette.text)
-                .lineLimit(1)
-            if calledCabo { CaboBadge() }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 10) {
+                    Text(isMe ? "\(name) (you)" : name)
+                        .font(Theme.font(.body, isMe ? .semibold : .regular))
+                        .foregroundColor(palette.text)
+                        .lineLimit(1)
+                    if calledCabo && penalty == 0 { CaboBadge() }
+                }
+                if penalty > 0 {
+                    // The caller wasn't lowest: show where the extra points came from. The badge moves down here
+                    // so the name keeps the whole first line.
+                    HStack(spacing: 6) {
+                        if calledCabo { CaboBadge() }
+                        Text("\(Points.text(cards)) + \(penalty) penalty")
+                            .font(Theme.font(.caption, .semibold))
+                            .foregroundColor(palette.failure)
+                            .lineLimit(1)
+                            .accessibilityLabel("\(Points.text(cards)) plus a \(penalty) point penalty")
+                    }
+                }
+            }
             Spacer(minLength: 8)
             CountingNumber(value: Double(total))
                 .font(Theme.font(.title3, .semibold))
@@ -116,7 +143,7 @@ private struct CountingNumber: View, Animatable {
     }
 
     var body: some View {
-        Text("\(Int(value.rounded()))").monospacedDigit()
+        Text(Points.text(Int(value.rounded()))).monospacedDigit()
     }
 }
 
