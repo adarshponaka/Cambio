@@ -1,0 +1,89 @@
+name: TestFlight
+
+# Builds Cabo with the newest Xcode on GitHub's Macs and uploads it to TestFlight.
+# Runs when a push to main changes the app, or by hand from the Actions tab ("Run workflow").
+#
+# Needs three repository secrets from an App Store Connect API key (Admin access):
+#   ASC_KEY_ID     the key's ID
+#   ASC_ISSUER_ID  the issuer ID shown above the list of keys
+#   ASC_KEY_P8     the contents of the downloaded AuthKey_<id>.p8 file
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Cabo/**"
+      - "Cabo MessagesExtension/**"
+      - "CaboEngine/Sources/**"
+      - "CaboEngine/Package.swift"
+      - "Cabo.xcodeproj/**"
+
+# A newer push replaces a build that's still running.
+concurrency:
+  group: testflight
+  cancel-in-progress: true
+
+jobs:
+  testflight:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      # Every upload needs a new build number. Re-running a job bumps the part after the dot.
+      BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the API key secrets
+        run: |
+          if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ]; then
+            echo "::error::Add the ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8 repository secrets first."
+            exit 1
+          fi
+          KEY_PATH="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
+          echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Use the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -iv beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Engine tests
+        run: swift test --package-path CaboEngine
+
+      - name: Archive
+        run: |
+          xcodebuild archive \
+            -project Cabo.xcodeproj \
+            -scheme Cabo \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Cabo.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            -quiet \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+
+      - name: Upload to TestFlight
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Cabo.xcarchive" \
+            -exportOptionsPlist scripts/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "### Uploaded build $BUILD_NUMBER" >> "$GITHUB_STEP_SUMMARY"
+          echo "It shows up in TestFlight once Apple finishes processing it, usually within 15 minutes." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$KEY_PATH"
