@@ -10,3 +10,6 @@ build/
 # Swift package build output
 CaboEngine/.build/
 CaboEngine/.swiftpm/
+
+# App Store screenshots (scripts/store-shots.sh makes them)
+AppStore/screenshots/

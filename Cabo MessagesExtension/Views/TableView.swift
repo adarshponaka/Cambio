@@ -258,6 +258,7 @@ private func resultText(_ state: GameState, player: Int) -> String? {
 /// "Cabo", whose turn it is, and the rules button.
 private struct TopBar: View {
     @Environment(\.palette) private var palette
+    @Environment(\.showsDebugInfo) private var showsDebugInfo
     let table: TableModel
 
     var body: some View {
@@ -278,9 +279,11 @@ private struct TopBar: View {
                 Wordmark(size: 15)
                 Spacer()
                 #if DEBUG
-                Text("move \(table.state.seq)")
-                    .font(.system(size: 9))
-                    .foregroundColor(palette.secondaryText.opacity(0.5))
+                if showsDebugInfo {
+                    Text("move \(table.state.seq)")
+                        .font(.system(size: 9))
+                        .foregroundColor(palette.secondaryText.opacity(0.5))
+                }
                 #endif
                 RulesButton()
             }
@@ -568,5 +571,17 @@ struct SeatPicker: View {
             }
         }
         .padding(10)
+    }
+}
+
+private struct ShowsDebugInfoKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// Debug builds show the move number in the top bar; App Store screenshots turn it off.
+    var showsDebugInfo: Bool {
+        get { self[ShowsDebugInfoKey.self] }
+        set { self[ShowsDebugInfoKey.self] = newValue }
     }
 }

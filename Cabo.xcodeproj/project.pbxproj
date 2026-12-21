@@ -24,6 +24,9 @@
 		CAB0000000000000000000B8 /* ActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000A8 /* ActionBar.swift */; };
 		CAB0000000000000000000B9 /* PeekOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000A9 /* PeekOverlay.swift */; };
 		CAB0000000000000000000BA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AA /* Theme.swift */; };
+		CAB0000000000000000000BB /* BubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AB /* BubbleView.swift */; };
+		CAB0000000000000000000BC /* GameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AC /* GameOverView.swift */; };
+		CAB0000000000000000000BD /* RulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AD /* RulesView.swift */; };
 		CAB1000000000000000000B1 /* CaboPreviewApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB1000000000000000000A1 /* CaboPreviewApp.swift */; };
 		CAB1000000000000000000B2 /* MessagesChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB1000000000000000000A2 /* MessagesChrome.swift */; };
 		CAB1000000000000000000B3 /* Scenarios.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB1000000000000000000A3 /* Scenarios.swift */; };
@@ -39,11 +42,8 @@
 		CAB1000000000000000000BD /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AA /* Theme.swift */; };
 		CAB1000000000000000000BE /* CaboEngine in Frameworks */ = {isa = PBXBuildFile; productRef = CAB1000000000000000000D1 /* CaboEngine */; };
 		CAB1000000000000000000BF /* Messages.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C7B94EDD30D72584002F1579 /* Messages.framework */; };
-		CAB0000000000000000000BB /* BubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AB /* BubbleView.swift */; };
 		CAB2000000000000000000B1 /* BubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AB /* BubbleView.swift */; };
-		CAB0000000000000000000BC /* GameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AC /* GameOverView.swift */; };
 		CAB2000000000000000000B2 /* GameOverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AC /* GameOverView.swift */; };
-		CAB0000000000000000000BD /* RulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AD /* RulesView.swift */; };
 		CAB2000000000000000000B3 /* RulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAB0000000000000000000AD /* RulesView.swift */; };
 /* End PBXBuildFile section */
 
@@ -91,13 +91,13 @@
 		CAB0000000000000000000A8 /* ActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionBar.swift; sourceTree = "<group>"; };
 		CAB0000000000000000000A9 /* PeekOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeekOverlay.swift; sourceTree = "<group>"; };
 		CAB0000000000000000000AA /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
-		CAB1000000000000000000F1 /* CaboPreview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CaboPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		CAB1000000000000000000A1 /* CaboPreviewApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaboPreviewApp.swift; sourceTree = "<group>"; };
-		CAB1000000000000000000A2 /* MessagesChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesChrome.swift; sourceTree = "<group>"; };
-		CAB1000000000000000000A3 /* Scenarios.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scenarios.swift; sourceTree = "<group>"; };
 		CAB0000000000000000000AB /* BubbleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BubbleView.swift; sourceTree = "<group>"; };
 		CAB0000000000000000000AC /* GameOverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameOverView.swift; sourceTree = "<group>"; };
 		CAB0000000000000000000AD /* RulesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RulesView.swift; sourceTree = "<group>"; };
+		CAB1000000000000000000A1 /* CaboPreviewApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaboPreviewApp.swift; sourceTree = "<group>"; };
+		CAB1000000000000000000A2 /* MessagesChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessagesChrome.swift; sourceTree = "<group>"; };
+		CAB1000000000000000000A3 /* Scenarios.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scenarios.swift; sourceTree = "<group>"; };
+		CAB1000000000000000000F1 /* CaboPreview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CaboPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -541,7 +541,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -567,7 +567,7 @@
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -582,14 +582,13 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Cabo/Info.plist;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.adarshponaka.Cabo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -604,14 +603,13 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Cabo/Info.plist;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.adarshponaka.Cabo;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -660,7 +658,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.adarshponaka.CaboPreview;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "PREVIEW";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = PREVIEW;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;

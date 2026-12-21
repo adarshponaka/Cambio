@@ -10,6 +10,8 @@ import CaboEngine
 /// - `-snapshot all` (or `-snapshot id1,id2`): screenshot each scenario into Documents/snapshots/<device>/,
 ///   write report.txt (screens that need scrolling, step errors), print it and quit.
 /// - `-dynamicType xxxLarge` (any DynamicTypeSize case name): preview at a larger text size.
+/// - `-storeShots YES`: render the App Store screenshots into Documents/store/ and quit. Run it on an
+///   iPhone 14 Pro Max simulator: its 1290x2796 screen is a size App Store Connect takes for 6.9" iPhones.
 @main
 struct CaboPreviewApp: App {
     @StateObject private var harness = Harness()
@@ -34,6 +36,8 @@ final class Harness: ObservableObject {
     let game = GameController()
     @Published var isShowingPicker = true
     @Published var handoff: Handoff?
+    /// The App Store screenshot on screen, in `-storeShots` mode.
+    @Published var storeShot: StoreShot?
     @Published private(set) var isBatch = false
     private var isPassAndPlay = false
     private var started = false
@@ -139,11 +143,51 @@ final class Harness: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 self.runAutoplay(players: players, games: max(1, defaults.integer(forKey: "games")))
             }
+        } else if defaults.bool(forKey: "storeShots") {
+            runStoreShots()
         } else if let list = defaults.string(forKey: "snapshot") {
             let ids = list == "all" ? Scenario.all.map { $0.id } : list.split(separator: ",").map(String.init)
             runBatch(ids.compactMap { id in Scenario.all.first { $0.id == id } })
         } else if let id = defaults.string(forKey: "scenario"), let scenario = Scenario.all.first(where: { $0.id == id }) {
             open(scenario)
+        }
+    }
+
+    // MARK: App Store screenshots
+
+    private func runStoreShots() {
+        isBatch = true
+        let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("store")
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { self.captureStoreShots(StoreShot.all, index: 0, folder: folder) }
+    }
+
+    private func captureStoreShots(_ shots: [StoreShot], index: Int, folder: URL) {
+        guard index < shots.count else {
+            print("Store screenshots: \(folder.path)")
+            exit(0)
+        }
+        let shot = shots[index]
+        if let scenario = shot.scenario {
+            open(scenario)
+            shot.steps.forEach(apply)
+        } else {
+            isShowingPicker = false
+        }
+        storeShot = shot
+        // Long enough for the deal, flips and the game-over panel to settle.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+            guard let window = self.keyWindow() else { return }
+            // Opaque, because App Store Connect rejects screenshots with an alpha channel.
+            let format = UIGraphicsImageRendererFormat()
+            format.opaque = true
+            format.scale = UIScreen.main.scale
+            let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            try? image.pngData()?.write(to: folder.appendingPathComponent("\(index + 1)-\(shot.id).png"))
+            self.captureStoreShots(shots, index: index + 1, folder: folder)
         }
     }
 
@@ -476,7 +520,18 @@ struct HarnessRoot: View {
     @EnvironmentObject var game: GameController
 
     var body: some View {
-        if harness.isShowingPicker {
+        if let shot = harness.storeShot {
+            StoreFrame(shot: shot) {
+                if shot.scenario == nil {
+                    StoreBubbles()
+                } else {
+                    RootView()
+                        .padding(.top, 16)
+                        .padding(.bottom, 26) // clear of the frame's rounded corners
+                        .background(AppBackground())
+                }
+            }
+        } else if harness.isShowingPicker {
             ScenarioPicker()
         } else {
             MessagesChrome(style: game.presentationStyle, onMenu: harness.isBatch ? nil : { harness.backToPicker() }) {
@@ -545,4 +600,125 @@ private struct HandoffCover: View {
         }
         .environment(\.palette, palette)
     }
+}
+
+
+// MARK: App Store screenshots
+
+/// One App Store screenshot: a caption over a scenario, or over a few message bubbles when `scenario` is nil.
+struct StoreShot: Identifiable {
+    let id: String
+    let title: String
+    let subtitle: String
+    var scenario: Scenario?
+    /// Taps after the scenario's own steps.
+    var steps: [Scenario.Step] = []
+
+    /// In App Store order. The first two show in search results, so they carry the pitch.
+    static let all: [StoreShot] = [
+        StoreShot(id: "table", title: "Card night,\nright in iMessage", subtitle: "Play Cabo with 2–4 friends in any conversation.",
+                  scenario: .named("before-main-4p")),
+        StoreShot(id: "bubbles", title: "Every move\nis a message", subtitle: "The bubble always says whose turn it is."),
+        StoreShot(id: "peek", title: "Memorize two cards", subtitle: "You only see them once.",
+                  scenario: .named("peek")),
+        StoreShot(id: "spy", title: "Peek, spy and swap", subtitle: "Cards from 7 to Queen have powers.",
+                  scenario: .named("choose-spy"), steps: [.tap(1, 0)]),
+        StoreShot(id: "cabo", title: "Call Cabo", subtitle: "Think you're lowest? Everyone else gets one last turn.",
+                  scenario: .named("cabo-round")),
+        // A low winning total makes the point better than the regular game-over fixture.
+        StoreShot(id: "win", title: "Lowest total wins", subtitle: "Every card flips up at the end.",
+                  scenario: Scenario(id: "store-win", title: "Game over · low winning total", make: {
+                      Fixture.table([["AS", "KD", "2C", nil], ["9S", "2H", "JD", "4C"]], cabo: 0, phase: .finished, end: .cabo)
+                  })),
+    ]
+}
+
+/// A screenshot's layout: the caption up top, then the game's screen in a rounded frame, on the dark room
+/// with felt light behind the caption.
+private struct StoreFrame<Content: View>: View {
+    let shot: StoreShot
+    @ViewBuilder let content: () -> Content
+    /// The game's expanded area on an iPhone 14 Pro, plus the frame's top and bottom margins.
+    private let screen = CGSize(width: 393, height: 767)
+    private let palette = Palette.midnightTable
+
+    var body: some View {
+        VStack(spacing: 30) {
+            VStack(spacing: 12) {
+                Text(shot.title)
+                    .font(.system(size: 38, weight: .bold))
+                    .tracking(-0.8)
+                    .foregroundColor(palette.text)
+                Text(shot.subtitle)
+                    .font(.system(size: 19, weight: .medium))
+                    .foregroundColor(palette.secondaryText)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 30)
+            .padding(.top, 72)
+
+            GeometryReader { geo in
+                let scale = min(geo.size.width / screen.width, geo.size.height / screen.height)
+                content()
+                    .frame(width: screen.width, height: screen.height)
+                    .clipShape(RoundedRectangle(cornerRadius: 46, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 46, style: .continuous).strokeBorder(Color.white.opacity(0.14), lineWidth: 1.5))
+                    .scaleEffect(scale)
+                    .frame(width: screen.width * scale, height: screen.height * scale)
+                    .shadow(color: .black.opacity(0.55), radius: 34, y: 18)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            }
+            .padding(.horizontal, 34)
+            .padding(.bottom, 48)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            ZStack {
+                RadialGradient(colors: [palette.roomCenter, palette.roomEdge], center: UnitPoint(x: 0.5, y: 0.35), startRadius: 0, endRadius: 700)
+                RadialGradient(colors: [palette.feltLight.opacity(0.45), palette.feltMid.opacity(0.15), .clear],
+                               center: UnitPoint(x: 0.5, y: 0.08), startRadius: 0, endRadius: 300)
+                    .scaleEffect(x: 1.5, y: 1, anchor: .top)
+            }
+        )
+        .ignoresSafeArea()
+        .statusBarHidden()
+        .environment(\.showsDebugInfo, false)
+        .environment(\.palette, palette)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
+/// Three bubbles as they appear in a conversation: an invite, your move, then your turn again.
+private struct StoreBubbles: View {
+    var body: some View {
+        VStack(spacing: 30) {
+            bubble("compact-invited", from: "James", mine: false)
+            bubble("compact-waiting", from: "You", mine: true)
+            bubble("compact-your-turn", from: "James", mine: false)
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppBackground())
+    }
+
+    private func bubble(_ id: String, from name: String, mine: Bool) -> some View {
+        let scenario = Scenario.all.first { $0.id == id }
+        return VStack(alignment: mine ? .trailing : .leading, spacing: 7) {
+            Text(name)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundColor(Palette.midnightTable.secondaryText)
+                .padding(.horizontal, 12)
+            BubbleView(state: scenario?.make(), viewerID: scenario.map { Fixture.id($0.viewer) })
+                .frame(width: BubbleView.size.width, height: BubbleView.size.height)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.1), lineWidth: 1))
+                .shadow(color: .black.opacity(0.4), radius: 14, y: 8)
+        }
+        .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
+    }
+}
+
+extension Scenario {
+    static func named(_ id: String) -> Scenario? { all.first { $0.id == id } }
 }

@@ -1,6 +1,6 @@
 # Cabo for iMessage
 
-A turn-based Cabo card game for 2–4 players in an iMessage conversation. See `CABO_PLAN.md` for the rules and the build plan.
+A turn-based Cabo card game for 2–4 players in an iMessage conversation, iPhone only. On the App Store it's "Cabo Cards". See `CABO_PLAN.md` for the rules and the build plan.
 
 Toolchain: Xcode 14.2 / Swift 5.7, iOS 16.2 deployment target. The project doesn't use synchronized folders, so new source files have to be added to their targets in `project.pbxproj`.
 
@@ -9,11 +9,15 @@ Toolchain: Xcode 14.2 / Swift 5.7, iOS 16.2 deployment target. The project doesn
 - `CaboEngine/`: all game rules (`Engine`) and the per-player table logic (`TableModel`: what you can see, tap and press at each step), as a Swift package with no UI. Run its tests with `swift test` from that folder.
 - `Cabo MessagesExtension/`: the iMessage extension. `GameController` handles messages, the saved turn in progress and stale bubbles; `Views/` is SwiftUI.
 - `CaboPreview/`: a debug-only app that shows the real extension screens inside a mock of Messages, sized like the real compact and expanded views. Pick a scenario, or play pass-and-play on one phone.
+- `docs/`: the support page and privacy policy, published with GitHub Pages at https://adarshponaka.github.io/Cabo/.
+- `AppStore/listing.md`: the App Store listing text, field by field.
 
 ## Tools
 
 - `scripts/preview.sh ["iPhone SE (3rd generation)"] [all|ids] [xxxLarge|accessibility2|…]`: screenshots every scenario on that simulator (optionally at a larger text size) and reports any screen that needs scrolling. Scenarios live in `CaboPreview/Scenarios.swift`.
 - `scripts/filmstrip.sh ["iPhone 14 Pro"] ids [seconds between frames]`: plays each scenario's last step and saves a contact sheet of frames, to review animations frame by frame.
+- `scripts/store-shots.sh`: renders the six App Store screenshots at 1290×2796 on the iPhone 14 Pro Max simulator into `AppStore/screenshots/`. Captions are in `StoreShot.all` in `CaboPreview/CaboPreviewApp.swift`.
+- `scripts/make-icons.sh`: renders the app icon and writes every size into both icon sets.
 - Autoplay: `xcrun simctl launch --console-pty <simulator> com.adarshponaka.CaboPreview -autoplay 4 -games 5` plays whole games through the real controller with random moves, reopening mid-turn to check the turn in progress is restored.
 
 ## How it behaves
